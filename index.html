@@ -1596,7 +1596,7 @@ function startTimer(){stopTimer();tick=setInterval(()=>{$("timer").textContent=f
 function start(i){
   runId++;stopTimer();stopSpeech();
   document.querySelectorAll(".opt.fly").forEach(e=>e.remove());
-  cur=SETS[i];curIdx=i;next=0;ok=0;bad=0;streak=0;bestStreak=0;t0=0;tEnd=0;
+  cur=SETS[i];curIdx=i;warmRec();next=0;ok=0;bad=0;streak=0;bestStreak=0;t0=0;tEnd=0;
   const n=cur.sentences.length;
   let idx=[...Array(n).keys()];
   do{idx=shuffle(idx);}while(n>1&&idx.every((v,k)=>v===k));
@@ -1797,27 +1797,11 @@ const NET_URL={
 const NETBAD={};   /* এই সেশনে যে অনলাইন উৎস সাড়া দেয়নি, সেটা আর চেষ্টা হবে না */
 
 /* কোন কোন উপায়ে, কী ক্রমে চেষ্টা হবে */
-function enginePlan(){
-  const dv=TTS?enVoices():[],sel=S.voice||"",plan=[],b=bestVoice(dv);
-  const rk=recKey(sel);
-  if(rk)plan.push({k:"rec",r:rk});
-  if(S.gkey&&sel!=="dev"&&!sel.startsWith("net:")&&!rk)plan.push({k:"gem"});
-  const net=(p,n)=>{if(!NETBAD[p+(n||"")])plan.push({k:"net",p,n});};
-  const dev=v=>{if(v)plan.push({k:"dev",v});};
-  if(rk){net("se","Emma");net("gt");dev(b);}
-  else if(sel.startsWith("net:")){net("se",sel.slice(4));net("gt");dev(b);}
-  else{
-    const m=sel?dv.find(v=>vKey(v)===sel):null;
-    if(m){dev(m);net("se","Emma");net("gt");}
-    else if(b&&vScore(b)>=160){dev(b);net("se","Emma");net("gt");}   /* ফোনেই নিশ্চিত ব্রিটিশ নারীকণ্ঠ আছে */
-    else{net("se","Emma");net("gt");dev(b);}
-  }
-  return plan;
-}
+function enginePlan(){return [{k:"rec",r:recKey(S.voice||"")}];}
 function buildVoiceUI(){
   const sel=$("vsel");
   sel.innerHTML="";
-  Object.keys(REC).forEach(k=>sel.appendChild(new Option(REC[k].name+" ♀","rec:"+k)));
+  Object.keys(REC).forEach(k=>sel.appendChild(new Option(REC[k].name,"rec:"+k)));
   sel.value="rec:"+recKey(S.voice||"");
   $("vpick").hidden=false;$("spk").classList.add("has-pick");
 }
@@ -1861,33 +1845,32 @@ function playRec(e,texts,from,my,cb,fromG){
   const R=REC[e.r],au=SPK.ra||(SPK.ra=new Audio());
   const g0=fromG!=null?fromG:recBase(),c=R.cuts;
   const a=g0+from,z=g0+texts.length;
-  if(!c[a]&&c[a]!==0||c[z]==null){cb.bad(from,true);return;}
+  if(c[a]==null||c[z]==null){cb.bad(from,true);return;}
   let started=false,dead=false,at=-1;
   clearInterval(SPK.iv);
+  const tm=setTimeout(()=>{if(!started)bad();},25000);
   const bad=()=>{if(dead||my!==SPK.id)return;dead=true;clearInterval(SPK.iv);clearTimeout(tm);au.onplaying=au.onerror=null;try{au.pause();}catch(x){}cb.bad(from,!started);};
-  const tm=setTimeout(()=>{if(!started)bad();},9000);
-  const begin=()=>{
-    au.onerror=bad;
-    au.onplaying=()=>{
-      if(dead||my!==SPK.id)return;
-      started=true;clearTimeout(tm);
-      clearInterval(SPK.iv);
-      SPK.iv=setInterval(()=>{
-        if(dead||my!==SPK.id){clearInterval(SPK.iv);return;}
-        const t=au.currentTime;
-        let k=at<0?0:at;while(k+1<texts.length&&t>=c[g0+k+1])k++;
-        if(k!==at){at=k;cb.start(k);}
-        if(t>=c[z]-0.02||au.ended){dead=true;clearInterval(SPK.iv);au.onplaying=au.onerror=null;try{au.pause();}catch(x){}cb.end();}
-      },60);
-    };
-    try{au.currentTime=c[a];}catch(x){}
-    const p=au.play();if(p&&p.catch)p.catch(bad);
+  au.onerror=bad;
+  au.onplaying=()=>{
+    if(dead||my!==SPK.id)return;
+    started=true;clearTimeout(tm);
+    clearInterval(SPK.iv);
+    SPK.iv=setInterval(()=>{
+      if(dead||my!==SPK.id){clearInterval(SPK.iv);return;}
+      const t=au.currentTime;
+      let k=at<0?0:at;while(k+1<texts.length&&t>=c[g0+k+1])k++;
+      if(k!==at){at=k;cb.start(k);}
+      if(t>=c[z]-0.02||au.ended){dead=true;clearInterval(SPK.iv);au.onplaying=au.onerror=null;try{au.pause();}catch(x){}cb.end();}
+    },60);
   };
-  if(au.getAttribute("data-r")!==e.r){
-    au.setAttribute("data-r",e.r);au.src=R.src;au.preload="auto";
-    const go=()=>{au.removeEventListener("loadedmetadata",go);begin();};
-    au.addEventListener("loadedmetadata",go);au.load();
-  }else begin();
+  /* ফোনের ব্রাউজারে প্লে অবশ্যই চাপের (tap) মুহূর্তেই শুরু করতে হয়, তাই ফাইল লোডের অপেক্ষা না করে এখনই play() */
+  if(au.getAttribute("data-r")!==e.r){au.setAttribute("data-r",e.r);au.preload="auto";au.src=R.src;}
+  try{au.currentTime=c[a];}catch(x){}
+  const p=au.play();if(p&&p.catch)p.catch(bad);
+}
+function warmRec(){
+  try{const k=recKey(S.voice||""),au=SPK.ra||(SPK.ra=new Audio());
+    if(au.getAttribute("data-r")!==k){au.setAttribute("data-r",k);au.preload="auto";au.src=REC[k].src;}}catch(e){}
 }
 /* ফোনের কণ্ঠ: সব বাক্য একসাথে সারিতে দেয় */
 function playDev(e,texts,from,my,cb){
@@ -1983,7 +1966,7 @@ function speak(restart,limit){
     if(my!==SPK.id)return;
     if(k>=plan.length){
       stopSpeech();
-      toast("কণ্ঠ চালানো গেল না। ইন্টারনেট ঠিক আছে কি না দেখো, অথবা ফাইলটা Chrome ব্রাউজারে খুলে আবার চেষ্টা করো।");
+      toast("কণ্ঠ চালানো গেল না। ইন্টারনেট ঠিক আছে কি না দেখো, তারপর আবার 'শোনো' চাপো।");
       return;
     }
     const e=plan[k];
