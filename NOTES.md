@@ -22,3 +22,8 @@ Owner: Junayed (Bangla speaker; reply in concise Bangla). Site: https://jayedkha
 - localStorage keys: `rp.v2` (state), `rp.sync`, `visitor.name`, `rp.cname:<uid>`.
 - Login is required only when starting a rearrange (gate), not on entering the site.
 - Pending: card design with inline "সম্পন্ন"/"সন্দেহ" next to "অনুশীলন →"; audit items; Search Console meta tag; Google AI section; custom domain (deferred).
+
+## Verifying audio cuts (done 2026-12-09)
+- With "Allow network egress" on, `pip install --break-system-packages sherpa-onnx` works and the Whisper model can be downloaded from the GitHub release `k2-fsa/sherpa-onnx` → `asr-models/sherpa-onnx-whisper-base.en.tar.bz2` (huggingface.co is blocked).
+- Method: transcribe each sentence window `[b-0.03, f+0.03]` and compare with the expected text; extra leading/trailing words or ratio < 0.8 flag a bad cut (names/numbers like Hatem, Taimur, "eighteen" are normal ASR noise). For a bad boundary, try neighbouring silences and keep the one where both adjacent sentences match best.
+- Result: Tavi all fine; Zali boundary 148/149 was wrong and is fixed.
