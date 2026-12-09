@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jayedkhandokar652-png.github.io/practice/sitemap.xml
