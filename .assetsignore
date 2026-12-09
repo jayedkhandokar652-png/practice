@@ -1,0 +1,9 @@
+.git
+.github
+.gitignore
+.assetsignore
+wrangler.jsonc
+node_modules
+NOTES.md
+README.md
+audio-script-tagged.txt
