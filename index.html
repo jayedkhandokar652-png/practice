@@ -634,7 +634,7 @@ body[data-view="practice"] .wrap{max-width:820px}
   var KEY="visitor.name",el=document.getElementById("wp"),root=document.documentElement,raf=0,T=[],t0=Date.now();
   function later(f,ms){T.push(setTimeout(f,ms))}
   if(!el)return;root.style.overflow="hidden";
-  try{if(sessionStorage.getItem("rp.wp")==="1"&&get()){el.remove();root.style.overflow="";var nop=function(){};window.WP={cfg:(window.APP_CFG=window.APP_CFG||{requireLogin:false}),signIn:null,notMe:null,alive:function(){return false},guest:nop,ask:nop,show:nop};return}}catch(e){}
+  try{if(sessionStorage.getItem("rp.wp")==="1"&&get()){el.remove();root.style.overflow="";var nop=function(){};window.WP={cfg:(window.APP_CFG=window.APP_CFG||{requireLogin:false}),signIn:null,notMe:null,alive:function(){return false},guest:nop,ready:nop,ask:nop,show:nop};return}}catch(e){}
   function nice(n){n=String(n||"").trim();return(n&&n===n.toUpperCase()&&n!==n.toLowerCase())?n.toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu,function(m,a,b){return a+b.toUpperCase()}):n}
   window.niceName=nice;
   function get(){try{return nice(localStorage.getItem(KEY)||"")}catch(e){return""}}
@@ -660,10 +660,11 @@ body[data-view="practice"] .wrap{max-width:820px}
   var mono=el.querySelector(".mono"),mb=mono.querySelector("b"),slot=el.querySelector(".slot");
   function close(){try{sessionStorage.setItem("rp.wp","1")}catch(e){}cancelAnimationFrame(wraf);mode="closing";el.classList.add("go");setTimeout(function(){cancelAnimationFrame(raf);el.remove();root.style.overflow=""},1100)}
   var cfg=window.APP_CFG=window.APP_CFG||{requireLogin:false};
-  var mode="boot",shownName="";
+  var mode="boot",shownName="",isReady=false;
+  later(function(){isReady=true},10000);   /* নিরাপত্তা: ১০ সেকেন্ডের বেশি আটকে রাখে না */
   function alive(){return el.isConnected&&!el.classList.contains("go")}
   /* রিং আঁকা শেষ না হওয়া পর্যন্ত (প্রায় ১.৫ সেকেন্ড) পরের ধাপে যায় না */
-  function after(f){var w=Math.max(0,1550-(Date.now()-t0));later(function(){if(alive())f()},w)}
+  function after(f){var w=Math.max(0,800-(Date.now()-t0));later(function(){if(alive())f()},w)}
   function guest(){var n=get();n?show(n):ask()}
   function ask(){
     if(!alive()||mode==="show"||mode==="closing")return;mode="ask";
@@ -700,17 +701,19 @@ body[data-view="practice"] .wrap{max-width:820px}
   /* রশির ঢেউ: ভ্রমণকারী সাইন-ঢেউ বাঁ থেকে ডানে বয়ে যায়; প্রতিটা অক্ষর ঢেউয়ের ঢাল বরাবর হেলে */
   var wraf=0;
   function wave(h){
-    if(!h||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    if(!h)return;
+    if(matchMedia("(prefers-reduced-motion:reduce)").matches){(function w(){if(!alive())return;if(isReady)later(close,400);else later(w,100)})();return}
     var L=[].slice.call(h.querySelectorAll("s")),t0=performance.now(),
         fs=parseFloat(getComputedStyle(h).fontSize),W=Math.max(h.getBoundingClientRect().width,fs*4),
         lam=W*.9,A=fs*.2,T=1400,K=2*Math.PI/lam,SP=W/700,xs=[];
     L.forEach(function(e){xs.push(e.offsetLeft+e.offsetWidth/2)});
-    var D=2*T;                                   /* দুই পাক: প্রথমটা পুরো জোরে, দ্বিতীয়টা ধীরে ধীরে মিলিয়ে যায় */
+    var fade=-1,MIN=900,FADE=500;                                   /* দুই পাক: প্রথমটা পুরো জোরে, দ্বিতীয়টা ধীরে ধীরে মিলিয়ে যায় */
     (function f(now){
       if(!alive()||!h.isConnected)return;
       var t=now-t0;
-      if(t>D+400){L.forEach(function(e){if(e.firstChild&&e.firstChild.style)e.firstChild.style.transform=""});return}
-      var dm=t<T?1:Math.max(0,.5+.5*Math.cos(Math.PI*Math.min(1,(t-T)/T)));
+      if(fade<0&&t>=MIN&&isReady)fade=t;
+      var dm=fade<0?1:Math.max(0,.5+.5*Math.cos(Math.PI*Math.min(1,(t-fade)/FADE)));
+      if(fade>=0&&t-fade>=FADE){L.forEach(function(e){if(e.firstChild&&e.firstChild.style)e.firstChild.style.transform=""});later(close,200);return}
       for(var i=0;i<L.length;i++){
         var r=(t-xs[i]/SP)/450;r=r<0?0:r>1?1:r;r=(r*r*(3-2*r))*dm;          /* ঢেউয়ের মুখ পৌঁছালে তবেই নড়ে */
         var ph=K*xs[i]-2*Math.PI*t/T,
@@ -723,7 +726,7 @@ body[data-view="practice"] .wrap{max-width:820px}
   }
   function show(n){
     n=nice(n);if(!alive()||mode==="closing")return;mode="show";shownName=n;set(n);
-    var g=gr(n),L=g.length,words=[],cw=[],st=Math.min(.09,1.5/Math.max(L,1)),rev=.3+L*st+.3;   /* rev: সব অক্ষর এসে যাওয়ার সময় (সেকেন্ড) */
+    var g=gr(n),L=g.length,words=[],cw=[],st=Math.min(.07,.6/Math.max(L,1)),rev=.3+L*st+.3;   /* rev: সব অক্ষর এসে যাওয়ার সময় (সেকেন্ড) */
     g.forEach(function(c,i){if(/^\s+$/.test(c)){if(cw.length)words.push(cw);cw=[]}else cw.push([c,i])});if(cw.length)words.push(cw);
     after(function(){
       mb.textContent=(g[0]||"✦").toUpperCase();
@@ -732,12 +735,12 @@ body[data-view="practice"] .wrap{max-width:820px}
       var h1=slot.querySelector("h1");fit(h1);
       try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(alive()&&h1.isConnected)fit(h1)})}catch(e){}
       later(function(){if(h1)h1.classList.add("glow")},Math.round(1000*rev));
-      later(function(){wave(h1)},Math.round(1000*(rev+.2)));
-      later(close,Math.round(1000*(rev+.2+2.8+.6)));
+      later(function(){wave(h1)},Math.round(1000*Math.max(.35,rev*.4)));
     });
   }
-  window.WP={cfg:cfg,signIn:null,notMe:null,alive:alive,guest:guest,ask:ask,
+  window.WP={cfg:cfg,signIn:null,notMe:null,alive:alive,guest:guest,ask:ask,ready:function(){isReady=true},
     show:function(n){if(!alive()||mode==="show"||mode==="closing")return;show(n)}};
+  later(function(){if(mode==="boot"&&get())show(get())},0);   /* নাম জানা থাকলে Firebase-এর অপেক্ষা না করে সাথে সাথে শুরু */
   later(function(){if(mode==="boot")guest()},4500);
 })();
 </script>
@@ -2390,7 +2393,7 @@ if(q("acct"))q("acct").onclick=()=>{menu?closeMenu():openMenu()};
 (async function(){
   let App;
   try{[App,Au,Fs]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")])}
-  catch(e){console.warn("Firebase লোড হয়নি",e);fbState="failed";WP.guest();return}
+  catch(e){console.warn("Firebase লোড হয়নি",e);fbState="failed";WP.ready&&WP.ready();WP.guest();return}
   fbState="ready";
   const app=App.initializeApp(CFG);auth=Au.getAuth(app);db=Fs.getFirestore(app);
   try{import(B+"firebase-analytics.js").then(m=>m.isSupported().then(ok=>ok&&m.getAnalytics(app))).catch(()=>{})}catch(e){}
@@ -2408,7 +2411,7 @@ if(q("acct"))q("acct").onclick=()=>{menu?closeMenu():openMenu()};
   };
   let first=true;
   Au.onAuthStateChanged(auth,u=>{
-    user=u;renderAcct();
+    user=u;renderAcct();WP.ready&&WP.ready();
     if(u){
       const name=effName(u);
       if(WP.alive())WP.show(name);else if(!first)toast("স্বাগতম, "+name);
