@@ -7,13 +7,13 @@
 <meta name="google-site-verification" content="gCtljgr0g34PF4aQDzfzl9vCTa9rPFQfgRIq_4v7As4" />
 <title>Rearrange Practice | ইংরেজি বাক্য সাজানোর অনুশীলন</title>
 <meta name="description" content="এলোমেলো ইংরেজি বাক্য সঠিক ক্রমে সাজিয়ে অনুচ্ছেদ গড়ো, শব্দার্থ শেখো আর শুনে শুনে অনুশীলন করো। ১৯টি বিষয়, ১৯০টি বাক্য, ব্রিটিশ উচ্চারণের কণ্ঠসহ।">
-<link rel="canonical" href="https://jayedkhandokar652-png.github.io/practice/">
+<link rel="canonical" href="https://practice.studythings.workers.dev/">
 <meta name="theme-color" content="#06141a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rearrange Practice">
 <meta property="og:title" content="Rearrange Practice | ইংরেজি বাক্য সাজানোর অনুশীলন">
 <meta property="og:description" content="এলোমেলো বাক্য সাজাও, শব্দার্থ শেখো, শুনে শুনে ইংরেজি অনুশীলন করো।">
-<meta property="og:url" content="https://jayedkhandokar652-png.github.io/practice/">
+<meta property="og:url" content="https://practice.studythings.workers.dev/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314b8a6'/%3E%3Cpath d='M18 24h28M38 16l8 8-8 8M46 42H18M26 34l-8 8 8 8' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
@@ -631,6 +631,7 @@ body[data-view="practice"] .wrap{max-width:820px}
   var KEY="visitor.name",el=document.getElementById("wp"),root=document.documentElement,raf=0,T=[],t0=Date.now();
   function later(f,ms){T.push(setTimeout(f,ms))}
   if(!el)return;root.style.overflow="hidden";
+  try{if(sessionStorage.getItem("rp.wp")==="1"&&get()){el.remove();root.style.overflow="";var nop=function(){};window.WP={cfg:(window.APP_CFG=window.APP_CFG||{requireLogin:false}),signIn:null,notMe:null,alive:function(){return false},guest:nop,ask:nop,show:nop};return}}catch(e){}
   function get(){try{return localStorage.getItem(KEY)||""}catch(e){return""}}
   function set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}
   function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -652,7 +653,7 @@ body[data-view="practice"] .wrap{max-width:820px}
     '<div class="stage"><div class="mono idle"><div class="glow"></div><svg viewBox="0 0 100 100"><defs><linearGradient id="wpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><circle class="r1" cx="50" cy="50" r="46"/><circle class="r2" cx="50" cy="50" r="46"/><g class="orb"><circle cx="50" cy="4" r="2.6"/></g></svg><i class="rip"></i><i class="rip r2"></i><b>✦</b></div><div class="slot"></div></div>';
   stars(el.querySelector("canvas"));
   var mono=el.querySelector(".mono"),mb=mono.querySelector("b"),slot=el.querySelector(".slot");
-  function close(){mode="closing";el.classList.add("go");setTimeout(function(){cancelAnimationFrame(raf);el.remove();root.style.overflow=""},1100)}
+  function close(){try{sessionStorage.setItem("rp.wp","1")}catch(e){}mode="closing";el.classList.add("go");setTimeout(function(){cancelAnimationFrame(raf);el.remove();root.style.overflow=""},1100)}
   var cfg=window.APP_CFG=window.APP_CFG||{requireLogin:false};
   var mode="boot",shownName="";
   function alive(){return el.isConnected&&!el.classList.contains("go")}
@@ -2243,7 +2244,7 @@ function openMenu(){
 async function logout(){
   if(getMeta().dirty){clearTimeout(timer);const ok=await push();if(!ok&&!confirm("অগ্রগতি এখনো সেভ হয়নি। তবুও লগআউট করবে?"))return}
   try{await Au.signOut(auth)}catch(e){}
-  S.prog={};S.man={};S.doubt={};
+  S.prog={};S.man={};S.doubt={};delete S.gkey;if(S.voice==="gem")S.voice="";
   try{localStorage.removeItem(META);localStorage.removeItem("visitor.name")}catch(e){}
   applying=true;try{save()}finally{applying=false}
   location.reload();
