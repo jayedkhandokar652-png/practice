@@ -597,8 +597,9 @@ body[data-view="practice"] .wrap{max-width:820px}
 #wp .cap span:last-child{transform:scaleX(-1)}
 #wp h1{position:relative;margin:0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.28em;row-gap:.04em;max-width:100%;font:800 clamp(2.4rem,12vw,4.2rem)/1.2 var(--wpf);letter-spacing:0;perspective:600px}
 #wp h1 .w{display:inline-flex;white-space:nowrap}
-#wp h1 s{text-decoration:none;display:inline-block;opacity:0;transform:translateY(60%) rotateX(-70deg) scale(.9);filter:blur(12px);
-  animation:wpLetter .85s cubic-bezier(.2,.9,.25,1) calc(.3s + var(--i)*.06s) forwards}
+#wp h1 s{text-decoration:none;display:inline-block;opacity:0;transform:scale(.35);
+  animation:wpLtr .26s cubic-bezier(.2,1.5,.4,1) calc(.3s + var(--i)*var(--st,.1s)) forwards}
+@keyframes wpLtr{0%{opacity:0;transform:scale(.35)}55%{opacity:1;transform:scale(1.14)}100%{opacity:1;transform:none}}
 #wp h1 i{display:inline-block;font-style:normal;background:linear-gradient(180deg,#fff 30%,#7df9e6);-webkit-background-clip:text;background-clip:text;color:transparent;
   will-change:transform}
 #wp h1.glow{animation:wpGlow 2.4s ease-in-out infinite}
@@ -702,13 +703,16 @@ body[data-view="practice"] .wrap{max-width:820px}
     if(!h||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
     var L=[].slice.call(h.querySelectorAll("s")),t0=performance.now(),
         fs=parseFloat(getComputedStyle(h).fontSize),W=Math.max(h.getBoundingClientRect().width,fs*4),
-        lam=W*.9,A=fs*.2,T=1700,K=2*Math.PI/lam,SP=W/700,xs=[];
+        lam=W*.9,A=fs*.2,T=1400,K=2*Math.PI/lam,SP=W/700,xs=[];
     L.forEach(function(e){xs.push(e.offsetLeft+e.offsetWidth/2)});
+    var D=2*T;                                   /* দুই পাক: প্রথমটা পুরো জোরে, দ্বিতীয়টা ধীরে ধীরে মিলিয়ে যায় */
     (function f(now){
       if(!alive()||!h.isConnected)return;
       var t=now-t0;
+      if(t>D+400){L.forEach(function(e){if(e.firstChild&&e.firstChild.style)e.firstChild.style.transform=""});return}
+      var dm=t<T?1:Math.max(0,.5+.5*Math.cos(Math.PI*Math.min(1,(t-T)/T)));
       for(var i=0;i<L.length;i++){
-        var r=(t-xs[i]/SP)/450;r=r<0?0:r>1?1:r;r=r*r*(3-2*r);          /* ঢেউয়ের মুখ পৌঁছালে তবেই নড়ে */
+        var r=(t-xs[i]/SP)/450;r=r<0?0:r>1?1:r;r=(r*r*(3-2*r))*dm;          /* ঢেউয়ের মুখ পৌঁছালে তবেই নড়ে */
         var ph=K*xs[i]-2*Math.PI*t/T,
             y=-A*Math.sin(ph)*r,
             a=Math.atan(-A*K*Math.cos(ph)*r)*57.2958;
@@ -719,17 +723,17 @@ body[data-view="practice"] .wrap{max-width:820px}
   }
   function show(n){
     n=nice(n);if(!alive()||mode==="closing")return;mode="show";shownName=n;set(n);
-    var g=gr(n),L=g.length,words=[],cw=[];
+    var g=gr(n),L=g.length,words=[],cw=[],st=Math.min(.09,1.5/Math.max(L,1)),rev=.3+L*st+.3;   /* rev: সব অক্ষর এসে যাওয়ার সময় (সেকেন্ড) */
     g.forEach(function(c,i){if(/^\s+$/.test(c)){if(cw.length)words.push(cw);cw=[]}else cw.push([c,i])});if(cw.length)words.push(cw);
     after(function(){
       mb.textContent=(g[0]||"✦").toUpperCase();
       mono.classList.remove("idle");mono.classList.add("on");
-      slot.innerHTML='<div class="cap"><span></span>'+greet()+'<span></span></div><h1 style="--n:'+L+'">'+words.map(function(w){return'<span class="w">'+w.map(function(x){return'<s style="--i:'+x[1]+'"><i>'+esc(x[0])+'</i></s>'}).join("")+'</span>'}).join("")+'</h1><div class="line"></div>';
+      slot.innerHTML='<div class="cap"><span></span>'+greet()+'<span></span></div><h1 style="--n:'+L+';--st:'+st+'s">'+words.map(function(w){return'<span class="w">'+w.map(function(x){return'<s style="--i:'+x[1]+'"><i>'+esc(x[0])+'</i></s>'}).join("")+'</span>'}).join("")+'</h1><div class="line"></div>';
       var h1=slot.querySelector("h1");fit(h1);
       try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(alive()&&h1.isConnected)fit(h1)})}catch(e){}
-      later(function(){if(h1)h1.classList.add("glow")},Math.round(1000*(.3+L*.06+.9)));
-      later(function(){wave(h1)},Math.round(1000*(.3+L*.06+.7)));
-      later(close,Math.max(5200,Math.round(1000*(.3+L*.06+3.4))));
+      later(function(){if(h1)h1.classList.add("glow")},Math.round(1000*rev));
+      later(function(){wave(h1)},Math.round(1000*(rev+.2)));
+      later(close,Math.round(1000*(rev+.2+2.8+.6)));
     });
   }
   window.WP={cfg:cfg,signIn:null,notMe:null,alive:alive,guest:guest,ask:ask,
