@@ -1880,9 +1880,18 @@ function playRec(e,texts,from,my,cb,fromG){
     if(dead||my!==SPK.id)return;
     started=true;clearTimeout(tm);
     clearInterval(SPK.iv);
+    /* ফাইল ভুল জায়গা থেকে শুরু হলে (সার্ভার "মাঝখান থেকে" দিতে না পারলে) অন্য বাক্য না পড়ে থেমে যায় */
+    const want=Math.max(0,R.b[a]-0.02);let ps=performance.now(),re=false,ok=false;
     SPK.iv=setInterval(()=>{
       if(dead||my!==SPK.id){clearInterval(SPK.iv);return;}
       const t=au.currentTime;
+      if(!ok){
+        if(Math.abs(t-want)<4)ok=true;
+        else if(performance.now()-ps>1500){
+          if(!re){re=true;ps=performance.now();try{au.currentTime=want;}catch(x){}}
+          else{bad();return;}
+        }else return;
+      }
       let k=at<0?0:at;while(k+1<texts.length&&t>=c[g0+k+1])k++;
       if(k!==at){at=k;cb.start(k);}
       if(t>=R.f[z-1]+0.3||au.ended){dead=true;clearInterval(SPK.iv);au.onplaying=au.onerror=null;try{au.pause();}catch(x){}cb.end();}
@@ -1893,6 +1902,8 @@ function playRec(e,texts,from,my,cb,fromG){
   try{au.currentTime=Math.max(0,R.b[a]-0.02);}catch(x){}
   const p=au.play();if(p&&p.catch)p.catch(bad);
 }
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopSpeech();});
+window.addEventListener("pagehide",()=>{try{stopSpeech();}catch(e){}});
 function warmRec(){
   try{const k=recKey(S.voice||""),au=SPK.ra||(SPK.ra=new Audio());
     if(au.getAttribute("data-r")!==k){au.setAttribute("data-r",k);au.preload="auto";au.src=REC[k].src;}}catch(e){}
