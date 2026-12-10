@@ -735,7 +735,7 @@ body[data-view="practice"] .wrap{max-width:820px}
       var h1=slot.querySelector("h1");fit(h1);
       try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(alive()&&h1.isConnected)fit(h1)})}catch(e){}
       later(function(){if(h1)h1.classList.add("glow")},Math.round(1000*rev));
-      later(function(){wave(h1)},Math.round(1000*Math.max(.35,rev*.4)));
+      later(function(){wave(h1)},Math.round(1000*(rev+.1)));
     });
   }
   window.WP={cfg:cfg,signIn:null,notMe:null,alive:alive,guest:guest,ask:ask,ready:function(){isReady=true},
