@@ -600,9 +600,7 @@ body[data-view="practice"] .wrap{max-width:820px}
 #wp h1 s{text-decoration:none;display:inline-block;opacity:0;transform:translateY(60%) rotateX(-70deg) scale(.9);filter:blur(12px);
   animation:wpLetter .85s cubic-bezier(.2,.9,.25,1) calc(.3s + var(--i)*.06s) forwards}
 #wp h1 i{display:inline-block;font-style:normal;background:linear-gradient(180deg,#fff 30%,#7df9e6);-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:wpWave 2.1s ease-in-out calc(1.25s + var(--i)*.1s) infinite}
-@keyframes wpWave{0%,100%{transform:translateY(0)}50%{transform:translateY(-.17em)}}
-@media (prefers-reduced-motion:reduce){#wp h1 i{animation:none!important}}
+  will-change:transform}
 #wp h1.glow{animation:wpGlow 2.4s ease-in-out infinite}
 #wp .line{margin-top:28px;width:150px;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;opacity:0;animation:wpFade .4s ease .5s forwards}
 #wp .line::after{content:"";display:block;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#14b8a6,#a78bfa);animation:wpBar 2.5s cubic-bezier(.4,0,.2,1) .55s forwards}
@@ -659,7 +657,7 @@ body[data-view="practice"] .wrap{max-width:820px}
     '<div class="stage"><div class="mono idle"><div class="glow"></div><svg viewBox="0 0 100 100"><defs><linearGradient id="wpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><circle class="r1" cx="50" cy="50" r="46"/><circle class="r2" cx="50" cy="50" r="46"/><g class="orb"><circle cx="50" cy="4" r="2.6"/></g></svg><i class="rip"></i><i class="rip r2"></i><b>✦</b></div><div class="slot"></div></div>';
   stars(el.querySelector("canvas"));
   var mono=el.querySelector(".mono"),mb=mono.querySelector("b"),slot=el.querySelector(".slot");
-  function close(){try{sessionStorage.setItem("rp.wp","1")}catch(e){}mode="closing";el.classList.add("go");setTimeout(function(){cancelAnimationFrame(raf);el.remove();root.style.overflow=""},1100)}
+  function close(){try{sessionStorage.setItem("rp.wp","1")}catch(e){}cancelAnimationFrame(wraf);mode="closing";el.classList.add("go");setTimeout(function(){cancelAnimationFrame(raf);el.remove();root.style.overflow=""},1100)}
   var cfg=window.APP_CFG=window.APP_CFG||{requireLogin:false};
   var mode="boot",shownName="";
   function alive(){return el.isConnected&&!el.classList.contains("go")}
@@ -698,6 +696,27 @@ body[data-view="practice"] .wrap{max-width:820px}
     }
     h.style.fontSize=(f0*Math.min(.58,avail/lw*.95))+"px";
   }
+  /* রশির ঢেউ: ভ্রমণকারী সাইন-ঢেউ বাঁ থেকে ডানে বয়ে যায়; প্রতিটা অক্ষর ঢেউয়ের ঢাল বরাবর হেলে */
+  var wraf=0;
+  function wave(h){
+    if(!h||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    var L=[].slice.call(h.querySelectorAll("s")),t0=performance.now(),
+        fs=parseFloat(getComputedStyle(h).fontSize),W=Math.max(h.getBoundingClientRect().width,fs*4),
+        lam=W*.9,A=fs*.2,T=1700,K=2*Math.PI/lam,SP=W/700,xs=[];
+    L.forEach(function(e){xs.push(e.offsetLeft+e.offsetWidth/2)});
+    (function f(now){
+      if(!alive()||!h.isConnected)return;
+      var t=now-t0;
+      for(var i=0;i<L.length;i++){
+        var r=(t-xs[i]/SP)/450;r=r<0?0:r>1?1:r;r=r*r*(3-2*r);          /* ঢেউয়ের মুখ পৌঁছালে তবেই নড়ে */
+        var ph=K*xs[i]-2*Math.PI*t/T,
+            y=-A*Math.sin(ph)*r,
+            a=Math.atan(-A*K*Math.cos(ph)*r)*57.2958;
+        var el=L[i].firstChild;if(el&&el.style)el.style.transform="translateY("+y.toFixed(2)+"px) rotate("+a.toFixed(2)+"deg)";
+      }
+      wraf=requestAnimationFrame(f);
+    })(performance.now());
+  }
   function show(n){
     n=nice(n);if(!alive()||mode==="closing")return;mode="show";shownName=n;set(n);
     var g=gr(n),L=g.length,words=[],cw=[];
@@ -709,7 +728,8 @@ body[data-view="practice"] .wrap{max-width:820px}
       var h1=slot.querySelector("h1");fit(h1);
       try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(alive()&&h1.isConnected)fit(h1)})}catch(e){}
       later(function(){if(h1)h1.classList.add("glow")},Math.round(1000*(.3+L*.06+.9)));
-      later(close,Math.max(4300,Math.round(1000*(.3+L*.06+2.6))));
+      later(function(){wave(h1)},Math.round(1000*(.3+L*.06+.7)));
+      later(close,Math.max(5200,Math.round(1000*(.3+L*.06+3.4))));
     });
   }
   window.WP={cfg:cfg,signIn:null,notMe:null,alive:alive,guest:guest,ask:ask,
