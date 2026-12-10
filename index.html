@@ -595,11 +595,14 @@ body[data-view="practice"] .wrap{max-width:820px}
 #wp .cap{font:600 .9rem/1 var(--wpf);letter-spacing:.1em;color:#5eead4;margin-bottom:16px;opacity:0;animation:wpRise .7s ease .15s forwards}
 #wp .cap span{display:inline-block;width:0;height:1px;background:linear-gradient(90deg,transparent,#5eead4);vertical-align:middle;margin:0 12px;animation:wpLn .9s cubic-bezier(.3,.8,.3,1) .3s forwards}
 #wp .cap span:last-child{transform:scaleX(-1)}
-#wp h1{position:relative;margin:0;display:flex;flex-wrap:wrap;justify-content:center;font:800 clamp(2.6rem,13vw,4.4rem)/1.15 var(--wpf);letter-spacing:0;perspective:600px}
+#wp h1{position:relative;margin:0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.28em;row-gap:.04em;max-width:100%;font:800 clamp(2.4rem,12vw,4.2rem)/1.2 var(--wpf);letter-spacing:0;perspective:600px}
+#wp h1 .w{display:inline-flex;white-space:nowrap}
 #wp h1 s{text-decoration:none;display:inline-block;opacity:0;transform:translateY(60%) rotateX(-70deg) scale(.9);filter:blur(12px);
-  background:linear-gradient(180deg,#fff 30%,#7df9e6);-webkit-background-clip:text;background-clip:text;color:transparent;
   animation:wpLetter .85s cubic-bezier(.2,.9,.25,1) calc(.3s + var(--i)*.06s) forwards}
-#wp h1 .sp{width:.3em}
+#wp h1 i{display:inline-block;font-style:normal;background:linear-gradient(180deg,#fff 30%,#7df9e6);-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:wpWave 2.1s ease-in-out calc(1.25s + var(--i)*.1s) infinite}
+@keyframes wpWave{0%,100%{transform:translateY(0)}50%{transform:translateY(-.17em)}}
+@media (prefers-reduced-motion:reduce){#wp h1 i{animation:none!important}}
 #wp h1.glow{animation:wpGlow 2.4s ease-in-out infinite}
 #wp .line{margin-top:28px;width:150px;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;opacity:0;animation:wpFade .4s ease .5s forwards}
 #wp .line::after{content:"";display:block;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#14b8a6,#a78bfa);animation:wpBar 2.5s cubic-bezier(.4,0,.2,1) .55s forwards}
@@ -673,15 +676,40 @@ body[data-view="practice"] .wrap{max-width:820px}
       b.onclick=ok;i.onkeydown=function(e){if(e.key==="Enter")ok()};
     });
   }
+  /* নাম এক লাইনে ধরলে ধরাবে (ছোট করে); না ধরলে শুধু শব্দের মাঝে ভাঙবে, শব্দের ভেতরে কখনো নয় */
+  function fit(h){
+    if(!h||!h.parentNode)return;
+    var avail=Math.min(h.parentNode.clientWidth||innerWidth,innerWidth-48),f0;
+    h.style.fontSize="";f0=parseFloat(getComputedStyle(h).fontSize);
+    h.style.flexWrap="nowrap";h.style.width="max-content";
+    var w=h.getBoundingClientRect().width;
+    h.style.width="";h.style.flexWrap="";
+    if(w<=avail)return;
+    var k=avail/w;
+    if(k>=.7){h.style.fontSize=(f0*k*.97)+"px";return}
+    var ws=h.querySelectorAll(".w"),lw=0,i,sc,tops;
+    for(i=0;i<ws.length;i++){lw=Math.max(lw,ws[i].getBoundingClientRect().width)}
+    sc=lw>avail?avail/lw*.95:1;
+    /* বেশি শব্দের নাম হলে অক্ষর ছোট করে সর্বোচ্চ দুই লাইনে আনার চেষ্টা */
+    for(;sc>=.58;sc-=.06){
+      h.style.fontSize=(f0*sc)+"px";tops={};
+      for(i=0;i<ws.length;i++){tops[Math.round(ws[i].getBoundingClientRect().top)]=1}
+      if(Object.keys(tops).length<=2)return;
+    }
+    h.style.fontSize=(f0*Math.min(.58,avail/lw*.95))+"px";
+  }
   function show(n){
     n=nice(n);if(!alive()||mode==="closing")return;mode="show";shownName=n;set(n);
-    var g=gr(n),L=g.length;
+    var g=gr(n),L=g.length,words=[],cw=[];
+    g.forEach(function(c,i){if(/^\s+$/.test(c)){if(cw.length)words.push(cw);cw=[]}else cw.push([c,i])});if(cw.length)words.push(cw);
     after(function(){
       mb.textContent=(g[0]||"✦").toUpperCase();
       mono.classList.remove("idle");mono.classList.add("on");
-      slot.innerHTML='<div class="cap"><span></span>'+greet()+'<span></span></div><h1 style="--n:'+L+'">'+g.map(function(c,i){return c===" "?'<s class="sp" style="--i:'+i+'">&nbsp;</s>':'<s style="--i:'+i+'">'+esc(c)+'</s>'}).join("")+'</h1><div class="line"></div>';
-      later(function(){var h=slot.querySelector("h1");if(h)h.classList.add("glow")},Math.round(1000*(.3+L*.06+.9)));
-      later(close,Math.max(3300,Math.round(1000*(.3+L*.06+1.7)+700)));
+      slot.innerHTML='<div class="cap"><span></span>'+greet()+'<span></span></div><h1 style="--n:'+L+'">'+words.map(function(w){return'<span class="w">'+w.map(function(x){return'<s style="--i:'+x[1]+'"><i>'+esc(x[0])+'</i></s>'}).join("")+'</span>'}).join("")+'</h1><div class="line"></div>';
+      var h1=slot.querySelector("h1");fit(h1);
+      try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(alive()&&h1.isConnected)fit(h1)})}catch(e){}
+      later(function(){if(h1)h1.classList.add("glow")},Math.round(1000*(.3+L*.06+.9)));
+      later(close,Math.max(4300,Math.round(1000*(.3+L*.06+2.6))));
     });
   }
   window.WP={cfg:cfg,signIn:null,notMe:null,alive:alive,guest:guest,ask:ask,
