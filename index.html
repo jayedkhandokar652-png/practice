@@ -1876,12 +1876,13 @@ function playRec(e,texts,from,my,cb,fromG){
   const tm=setTimeout(()=>{if(!started)bad();},25000);
   const bad=()=>{if(dead||my!==SPK.id)return;dead=true;clearInterval(SPK.iv);clearTimeout(tm);au.onplaying=au.onerror=null;try{au.pause();}catch(x){}cb.bad(from,!started);};
   au.onerror=bad;
+  let inited=false;
   au.onplaying=()=>{
-    if(dead||my!==SPK.id)return;
-    started=true;clearTimeout(tm);
+    if(dead||my!==SPK.id||inited)return;
+    inited=true;started=true;clearTimeout(tm);
     clearInterval(SPK.iv);
     /* ফাইল ভুল জায়গা থেকে শুরু হলে (সার্ভার "মাঝখান থেকে" দিতে না পারলে) অন্য বাক্য না পড়ে থেমে যায় */
-    const want=Math.max(0,R.b[a]-0.02);let ps=performance.now(),re=false,ok=false;
+    const want=Math.max(0,R.b[a]-0.02);let ps=performance.now(),re=false,ok=false,sk=-1;
     SPK.iv=setInterval(()=>{
       if(dead||my!==SPK.id){clearInterval(SPK.iv);return;}
       const t=au.currentTime;
@@ -1894,6 +1895,11 @@ function playRec(e,texts,from,my,cb,fromG){
       }
       let k=at<0?0:at;while(k+1<texts.length&&t>=c[g0+k+1])k++;
       if(k!==at){at=k;cb.start(k);}
+      /* কয়েকটা বাক্য একসাথে চললে বাক্যের মাঝের লম্বা নীরবতা ছোট করে: শেষের ০.১২ সেকেন্ড পরে পরের বাক্যের ০.৩ সেকেন্ড আগে লাফ দেয় */
+      if(texts.length>1&&k<texts.length-1&&sk!==k&&t>=R.f[g0+k]+0.12){
+        sk=k;const nb=R.b[g0+k+1]-0.30;
+        if(nb>t+0.15){try{au.currentTime=nb;}catch(x){}}
+      }
       if(t>=R.f[z-1]+0.3||au.ended){dead=true;clearInterval(SPK.iv);au.onplaying=au.onerror=null;try{au.pause();}catch(x){}cb.end();}
     },30);
   };
