@@ -2105,7 +2105,7 @@ function init(){
     if(e.target.value==="gem"){gemDialog();return;}
     if(e.target.value)S.voice=e.target.value;else delete S.voice;
     save();
-    if(cur&&next>0)speak(true,1);        /* নতুন কণ্ঠের নমুনা: প্রথম বাক্যটা শোনায় */
+    if(cur&&next>0)speak(true);        /* কণ্ঠ বদলালে এ পর্যন্ত সাজানো সব বাক্য নতুন কণ্ঠে শোনায় */
   };
   buildVoiceUI();
   if(TTS){try{speechSynthesis.addEventListener("voiceschanged",buildVoiceUI);}catch(e){try{speechSynthesis.onvoiceschanged=buildVoiceUI;}catch(e2){}}}
