@@ -2104,8 +2104,10 @@ function init(){
   $("vsel").onchange=e=>{
     if(e.target.value==="gem"){gemDialog();return;}
     if(e.target.value)S.voice=e.target.value;else delete S.voice;
-    /* নতুন কণ্ঠের নমুনা (প্রথম বাক্য) প্রতিটি কণ্ঠের জন্য সর্বোচ্চ SAMPLE_MAX বার শোনায়; অভ্যস্ত হয়ে গেলে আর নিজে থেকে বাজে না */
-    const SAMPLE_MAX=2,vk=S.voice||"",hs=S.vs||(S.vs={}),heard=hs[vk]||0,doSample=heard<SAMPLE_MAX;
+    /* নতুন কণ্ঠের নমুনা (প্রথম বাক্য) প্রতিটি কণ্ঠের জন্য একবার শোনায়; প্রতি ৩০ দিনে হিসাব আবার নতুন করে শুরু হয় */
+    const SAMPLE_MAX=1,MONTH=30*864e5,now=Date.now();
+    if(!S.vsT||now-S.vsT>MONTH){S.vs={};S.vsT=now;}
+    const vk=S.voice||"",hs=S.vs||(S.vs={}),heard=hs[vk]||0,doSample=heard<SAMPLE_MAX;
     if(doSample)hs[vk]=heard+1;
     save();
     if(doSample&&cur&&next>0)speak(true,1);
