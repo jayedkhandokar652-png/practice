@@ -378,7 +378,9 @@ body[data-view="practice"] .wrap{max-width:820px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:130;width:max-content;max-width:min(92vw,420px);transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:12px 16px;border-radius:14px;
   background:var(--solid);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh-2);font:600 .9rem/1.5 var(--sans);text-align:center;transition:opacity .25s,transform .3s var(--ease)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.assembled .s.speaking{background:rgba(var(--rgb),.2);box-shadow:0 0 0 3px rgba(var(--rgb),.2);transition:background .25s,box-shadow .25s}
+.assembled .s.speaking{background:none;box-shadow:none}
+.assembled .wd{border-radius:6px;transition:background .1s,box-shadow .1s}
+.assembled .wd.on{background:rgba(var(--rgb),.34);box-shadow:0 0 0 2px rgba(var(--rgb),.34)}
 .stamp{position:absolute;right:22px;bottom:20px;z-index:4;padding:7px 15px;border:3px solid var(--ok);border-radius:11px;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ok);color:var(--ok);font:700 1.1rem/1 var(--sans);letter-spacing:.06em;opacity:0;transform:rotate(-10deg) scale(2.2);pointer-events:none}
 .sheet.complete .stamp{opacity:.82;transform:rotate(-10deg) scale(1);transition:opacity .25s .55s,transform .5s cubic-bezier(.3,1.6,.5,1) .55s}
 
@@ -1903,9 +1905,38 @@ function buildVoiceUI(){
 
 /* ---- ৩) পড়া: একটা একটা বাক্য, পড়ার সময় ওই বাক্য কাগজে হাইলাইট ---- */
 function setSpeakUI(on,wait){$("speakBtn").setAttribute("aria-pressed",on);$("speakLbl").textContent=on?(wait?"অপেক্ষা…":"থামাও"):"শোনো";}
+/* শব্দ ধরে হাইলাইট: প্রতিটা বাক্যের সময়ের ভেতরে শব্দের দৈর্ঘ্য/যতি অনুযায়ী আনুমানিক ভাগ করা হয় */
+function wordify(sp){
+  if(sp._w)return sp._w;
+  const tn=[...sp.childNodes].find(n=>n.nodeType===3);if(!tn)return sp._w=[];
+  const frag=document.createDocumentFragment(),ws=[];
+  tn.nodeValue.split(/(\s+)/).forEach(p=>{
+    if(!p)return;
+    if(/^\s+$/.test(p)){frag.appendChild(document.createTextNode(p));return}
+    const e=document.createElement("span");e.className="wd";e.textContent=p;frag.appendChild(e);ws.push(e);
+  });
+  tn.replaceWith(frag);return sp._w=ws;
+}
+function wordCum(text){
+  const cum=[];let t=0;
+  text.split(/\s+/).filter(Boolean).forEach(w=>{
+    const L=w.toLowerCase().replace(/[^a-z]/g,""),dg=/\d/.test(w);
+    let syl=dg?3:Math.max(1,(L.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,"").replace(/^y/,"").match(/[aeiouy]{1,2}/g)||[]).length);
+    let wt=syl+L.length*.12+(dg?w.length*.3:0);
+    if(/[,;:–—)]$/.test(w))wt+=.55;else if(/[.!?]["”']?$/.test(w))wt+=.8;
+    t+=wt;cum.push(t);
+  });
+  return cum;
+}
+function markWord(i,w){
+  const sp=[...$("assembled").querySelectorAll(".s")][i];if(!sp)return;
+  const ws=wordify(sp);
+  ws.forEach((x,k)=>x.classList.toggle("on",k===w));
+  const e=ws[w];if(e&&e.scrollIntoView&&!RM){const r=e.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-90)e.scrollIntoView({block:"center",behavior:"smooth"})}
+}
 function markSpeaking(i){
   const sp=[...$("assembled").querySelectorAll(".s")];
-  sp.forEach((x,k)=>x.classList.toggle("speaking",k===i));
+  sp.forEach((x,k)=>{x.classList.toggle("speaking",k===i);if(k!==i&&x._w)x._w.forEach(e=>e.classList.remove("on"))});
   if(sp[i]&&sp[i].scrollIntoView&&!RM)sp[i].scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function gemDialog(){
@@ -1946,7 +1977,7 @@ function playRec(e,texts,from,my,cb,fromG){
   const tm=setTimeout(()=>{if(!started)bad();},25000);
   const bad=()=>{if(dead||my!==SPK.id)return;dead=true;clearInterval(SPK.iv);clearTimeout(tm);au.onplaying=au.onerror=null;try{au.pause();}catch(x){}cb.bad(from,!started);};
   au.onerror=bad;
-  let inited=false;
+  let inited=false,aw=-1;const wc=[];
   au.onplaying=()=>{
     if(dead||my!==SPK.id||inited)return;
     inited=true;started=true;clearTimeout(tm);
@@ -1964,7 +1995,12 @@ function playRec(e,texts,from,my,cb,fromG){
         }else return;
       }
       let k=at<0?0:at;while(k+1<texts.length&&t>=c[g0+k+1])k++;
-      if(k!==at){at=k;cb.start(k);}
+      if(k!==at){at=k;aw=-1;cb.start(k);}
+      if(cb.word&&at>=0){
+        const cm=wc[k]||(wc[k]=wordCum(texts[k])),b0=R.b[g0+k],f0=R.f[g0+k],tot=cm[cm.length-1]||1;
+        const fr=Math.min(1,Math.max(0,(t-b0)/Math.max(.2,f0-b0))),th=fr*tot;let wi=0;while(wi<cm.length-1&&cm[wi]<th)wi++;
+        if(wi!==aw){aw=wi;cb.word(k,wi)}
+      }
       /* কয়েকটা বাক্য একসাথে চললে বাক্যের মাঝের লম্বা নীরবতা ছোট করে: শেষের ০.১২ সেকেন্ড পরে পরের বাক্যের ০.৩ সেকেন্ড আগে লাফ দেয় */
       if(texts.length>1&&k<texts.length-1&&sk!==k&&t>=R.f[g0+k]+0.12){
         sk=k;const nb=R.b[g0+k+1]-0.30;
@@ -2084,6 +2120,7 @@ function speak(restart,limit){
     const e=plan[k];
     const cb={
       start:i=>{if(my!==SPK.id)return;setSpeakUI(true,false);markSpeaking(i);},
+      word:(i,w)=>{if(my!==SPK.id)return;markWord(i,w);},
       end:()=>{if(my!==SPK.id)return;SPK.on=false;markSpeaking(-1);setSpeakUI(false);},
       bad:(i,none)=>{if(my!==SPK.id)return;if(e.k==="net"&&none)NETBAD[e.p+(e.n||"")]=1;run(k+1,i);}
     };
