@@ -1741,6 +1741,14 @@ function flyAndCollapse(el,a,span,cb){
     collapse(el);
   }else{collapse(el);setTimeout(cb,320);}
 }
+/* ===== স্মার্ট কম্পন: ঘটনা অনুযায়ী আলাদা ছন্দ; ধারা বাড়লে ছন্দও জমকালো হয় ===== */
+const HAP={ok:[9],ok3:[9,24,14],ok5:[9,20,11,20,22],half:[12,36,12],bad:[22,38,12],win3:[14,40,14,40,14,40,70],win2:[16,40,30],win1:[20,44]};
+let hapT=0;
+function hap(k){
+  if(S.hap===false||RM||!navigator.vibrate)return;
+  const n=Date.now();if(n-hapT<45)return;hapT=n;
+  try{navigator.vibrate(HAP[k]||HAP.ok)}catch(e){}
+}
 function pick(el,si){
   if(el.dataset.lock)return;
   if(!t0){t0=Date.now();startTimer();}
@@ -1749,7 +1757,7 @@ function pick(el,si){
     el.dataset.lock="1";
     const id=runId,a=el.getBoundingClientRect();
     ok++;next++;streak++;bestStreak=Math.max(bestStreak,streak);
-    try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}
+    hap(streak>=5?"ok5":streak>=3?"ok3":ok===Math.ceil(n/2)?"half":"ok");
     const last=next===n;
     if(last){tEnd=Date.now();stopTimer();}
     const span=addAssembled(si);
@@ -1771,7 +1779,7 @@ function pick(el,si){
     bad++;streak=0;updateProgress();
     el.classList.remove("wrong");void el.offsetWidth;el.classList.add("wrong");
     setTimeout(()=>el.classList.remove("wrong"),600);
-    try{if(navigator.vibrate)navigator.vibrate([30,40,30]);}catch(e){}
+    hap("bad");
     setMsg(next===0
       ?"ভুল। অনুচ্ছেদ কোন বাক্য দিয়ে শুরু হবে? সাধারণত পরিচয় বা ভূমিকার বাক্য আগে আসে।"
       :"ভুল। আগের বাক্যের অর্থের সাথে মিল রেখে ভাবো: কী ঘটলে তারপর কী হবে।","bad");
@@ -1826,7 +1834,7 @@ function finish(){
   setTimeout(()=>$("result").scrollIntoView({behavior:"smooth",block:"center"}),200);
   confetti(stars===3?1:stars===2?.6:.35);
   if(stars===3)setTimeout(()=>confetti(.8),700);
-  try{if(navigator.vibrate)navigator.vibrate(stars===3?[25,50,25,50,90]:[25,40,40])}catch(e){}
+  hap(stars===3?"win3":stars===2?"win2":"win1");
   /* সঠিকতার সংখ্যা ০ থেকে গুনে উঠবে; অর্জিত XP ও লেভেল দেখাবে */
   if(!RM){const t1=performance.now(),A=$("acc");(function f(now){const k=Math.min(1,(now-t1)/1100),e=1-Math.pow(1-k,3);A.textContent=bn(Math.round(acc*e))+"%";if(k<1)requestAnimationFrame(f)})(t1)}
 }
@@ -2321,6 +2329,12 @@ function openMenu(){
     toggleTheme();th.querySelector("i").innerHTML=dark()?ICON.sun:ICON.moon;th.querySelector("span").textContent=dark()?"Light mode":"Dark mode";
   });
   menu.append(th);
+  if(navigator.vibrate){
+    const hv=row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg>',S.hap===false?"Vibration: Off":"Vibration: On",()=>{
+      S.hap=S.hap===false?true:false;save();hv.querySelector("span").textContent=S.hap===false?"Vibration: Off":"Vibration: On";if(S.hap!==false)hap("win2");
+    });
+    menu.append(hv);
+  }
   /* ৩. লগইন / লগআউট */
   if(user)menu.append(row(ICON.out,"Sign out",logout));
   else{const li=row(ICON.g,"Sign in with Google",()=>{closeMenu();if(!WP.signIn){toast("লগইন সেবা এখনো প্রস্তুত নয়, ইন্টারনেট দেখো");return}WP.signIn().catch(e=>{if(e&&e.message)toast(e.message)})});li.classList.add("g");menu.append(li)}
