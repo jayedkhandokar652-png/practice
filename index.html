@@ -381,21 +381,27 @@ body[data-view="practice"] .wrap{max-width:820px}
 .assembled .s.speaking{background:none;box-shadow:none}
 /* কারাওকে-স্টাইল: বলা শব্দ রঙিন, বর্তমান শব্দ লাফিয়ে জ্বলে ও নিচে রেখা টানে, আসছে শব্দ ঝাপসা */
 .assembled .wd{position:relative;display:inline-block;isolation:isolate;border-radius:6px;transition:opacity .25s,color .25s}
-.assembled .s.speaking .wd{opacity:.42;transform:translateY(-3px);transition:opacity .25s,color .25s,transform .45s cubic-bezier(.2,1.2,.4,1)}
-.assembled .s.speaking .wd.said{opacity:1;color:rgb(var(--rgb))}
-.assembled .s.speaking .wd.on{opacity:1;color:rgb(var(--rgb));font-weight:700;z-index:1;transition:none;
-  text-shadow:0 0 16px rgba(var(--rgb),.75),0 0 3px rgba(var(--rgb),.45);animation:wdPop .3s cubic-bezier(.2,1.6,.4,1) both}
+.assembled{--nv1:#3b6bff;--nv2:#8a3cf0;--nv3:#e0409f}
+[data-theme="dark"] .assembled{--nv1:#6ea8ff;--nv2:#b983ff;--nv3:#ff8ae0}
+.assembled .s.speaking .wd{opacity:.4;transform:translateY(-3px);transition:opacity .25s,color .25s,transform .45s cubic-bezier(.2,1.2,.4,1)}
+.assembled .s.speaking .wd.said{opacity:1;color:var(--nv2)}
+.assembled .s.speaking .wd.on{opacity:1;z-index:1;transition:none;font-weight:700;color:transparent;
+  background:linear-gradient(100deg,var(--nv1),var(--nv2));-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--nv2) 70%,transparent));animation:wdPop .3s cubic-bezier(.2,1.6,.4,1) both}
 .assembled .s.speaking .no{transform:translateY(-3px);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
 @keyframes wdPop{0%{transform:translateY(0) scale(.85)}60%{transform:translateY(-6px) scale(1.24)}100%{transform:translateY(-4px) scale(1.14)}}
-@keyframes wdBg{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-@keyframes wdSweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-/* পড়া হয়ে যাওয়া বাক্য: শব্দে শব্দে আলোর ঢেউ বয়ে যায় ও বাক্যের পেছনে নরম স্পন্দন */
-.assembled .s.spoken{border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;animation:spokenGlow 2.6s ease-in-out infinite}
-.assembled .s.spoken .wd{animation:spokenWave 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
-.assembled .s.spoken .no{animation:spokenDot 2.6s ease-in-out infinite}
-@keyframes spokenGlow{0%,100%{background:rgba(var(--rgb),.04)}50%{background:rgba(var(--rgb),.16)}}
-@keyframes spokenWave{0%,60%,100%{transform:none;text-shadow:none}25%{transform:translateY(-2.5px);text-shadow:0 3px 12px rgba(var(--rgb),.85);color:rgb(var(--rgb))}}
-@keyframes spokenDot{0%,100%{transform:scale(1)}50%{transform:scale(1.18);box-shadow:0 0 0 4px rgba(var(--rgb),.25)}}
+/* পড়া হয়ে যাওয়া বাক্য: নীল-বেগুনি-গোলাপি নিয়ন রঙ শব্দের ভেতর দিয়ে বয়ে যায়, শব্দ ঢেউয়ে দোলে, পেছনে অরোরা আলো */
+.assembled .s.spoken{border-radius:10px;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--nv1) 10%,transparent),color-mix(in srgb,var(--nv2) 18%,transparent),color-mix(in srgb,var(--nv3) 10%,transparent),color-mix(in srgb,var(--nv1) 10%,transparent));
+  background-size:300% 100%;animation:nvBg 5s ease-in-out infinite}
+.assembled .s.spoken .wd{color:transparent;background:linear-gradient(100deg,var(--nv1) 0%,var(--nv2) 25%,var(--nv3) 50%,var(--nv2) 75%,var(--nv1) 100%);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--nv2) 45%,transparent));
+  animation:nvFlow 3.4s linear infinite,nvFloat 2.4s ease-in-out infinite;animation-delay:calc(var(--d,0s)*-1),var(--d,0s)}
+.assembled .s.spoken .no{animation:nvDot 2.4s ease-in-out infinite}
+@keyframes nvFlow{to{background-position:-300% 0}}
+@keyframes nvFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes nvBg{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+@keyframes nvDot{0%,100%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--nv2) 45%,transparent)}50%{transform:scale(1.15);box-shadow:0 0 0 5px color-mix(in srgb,var(--nv2) 0%,transparent)}}
 @media (prefers-reduced-motion:reduce){.assembled .s.spoken,.assembled .s.spoken .wd,.assembled .s.spoken .no{animation:none}}
 .stamp{position:absolute;right:22px;bottom:20px;z-index:4;padding:7px 15px;border:3px solid var(--ok);border-radius:11px;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ok);color:var(--ok);font:700 1.1rem/1 var(--sans);letter-spacing:.06em;opacity:0;transform:rotate(-10deg) scale(2.2);pointer-events:none}
 .sheet.complete .stamp{opacity:.82;transform:rotate(-10deg) scale(1);transition:opacity .25s .55s,transform .5s cubic-bezier(.3,1.6,.5,1) .55s}
