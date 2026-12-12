@@ -381,12 +381,12 @@ body[data-view="practice"] .wrap{max-width:820px}
 .assembled .s.speaking{background:none;box-shadow:none}
 /* কারাওকে-স্টাইল: বলা শব্দ রঙিন, বর্তমান শব্দ লাফিয়ে জ্বলে ও নিচে রেখা টানে, আসছে শব্দ ঝাপসা */
 .assembled .wd{position:relative;display:inline-block;isolation:isolate;border-radius:6px;transition:opacity .25s,color .25s}
-.assembled .s.speaking .wd{opacity:.42}
+.assembled .s.speaking .wd{opacity:.42;transform:translateY(-3px);transition:opacity .25s,color .25s,transform .45s cubic-bezier(.2,1.2,.4,1)}
 .assembled .s.speaking .wd.said{opacity:1;color:rgb(var(--rgb))}
-.assembled .s.speaking .wd.on{opacity:1;color:#fff;z-index:1;animation:wdPop .28s cubic-bezier(.2,1.6,.4,1) both;transition:none}
-.assembled .wd.on::before{content:"";position:absolute;inset:-2px -5px;border-radius:8px;z-index:-1;background:linear-gradient(120deg,rgb(var(--rgb)),rgba(var(--rgb),.7));box-shadow:0 4px 16px -2px rgba(var(--rgb),.7),0 0 0 1px rgba(255,255,255,.25) inset;animation:wdBg .16s ease-out both}
-.assembled .wd.on::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff,transparent);transform-origin:left;animation:wdSweep .3s ease-out both}
-@keyframes wdPop{0%{transform:translateY(3px) scale(.86)}60%{transform:translateY(-3px) scale(1.16)}100%{transform:none}}
+.assembled .s.speaking .wd.on{opacity:1;color:rgb(var(--rgb));font-weight:700;z-index:1;transition:none;
+  text-shadow:0 0 16px rgba(var(--rgb),.75),0 0 3px rgba(var(--rgb),.45);animation:wdPop .3s cubic-bezier(.2,1.6,.4,1) both}
+.assembled .s.speaking .no{transform:translateY(-3px);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes wdPop{0%{transform:translateY(0) scale(.85)}60%{transform:translateY(-6px) scale(1.24)}100%{transform:translateY(-4px) scale(1.14)}}
 @keyframes wdBg{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes wdSweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* পড়া হয়ে যাওয়া বাক্য: শব্দে শব্দে আলোর ঢেউ বয়ে যায় ও বাক্যের পেছনে নরম স্পন্দন */
@@ -397,19 +397,6 @@ body[data-view="practice"] .wrap{max-width:820px}
 @keyframes spokenWave{0%,60%,100%{transform:none;text-shadow:none}25%{transform:translateY(-2.5px);text-shadow:0 3px 12px rgba(var(--rgb),.85);color:rgb(var(--rgb))}}
 @keyframes spokenDot{0%,100%{transform:scale(1)}50%{transform:scale(1.18);box-shadow:0 0 0 4px rgba(var(--rgb),.25)}}
 @media (prefers-reduced-motion:reduce){.assembled .s.spoken,.assembled .s.spoken .wd,.assembled .s.spoken .no{animation:none}}
-/* ভাসমান সাবটাইটেল */
-#subcap{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,24px);z-index:60;max-width:min(92vw,560px);width:max-content;
-  display:flex;flex-wrap:wrap;justify-content:center;gap:2px 9px;padding:12px 20px;border-radius:20px;pointer-events:none;opacity:0;
-  background:rgba(8,20,26,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);
-  box-shadow:0 18px 40px -12px rgba(0,0,0,.6),0 0 0 1px rgba(94,234,212,.15);transition:opacity .3s,transform .45s cubic-bezier(.2,1.2,.4,1)}
-#subcap.show{opacity:1;transform:translate(-50%,0)}
-#subcap.chunk{animation:capIn .35s ease-out}
-#subcap span{font:600 19px/1.45 "Newsreader",Georgia,serif;color:rgba(255,255,255,.4);transition:color .2s,transform .25s}
-#subcap span.said{color:#8ff3e3}
-#subcap span.on{color:#fff;transform:scale(1.2);text-shadow:0 0 18px rgba(94,234,212,.95),0 0 4px rgba(255,255,255,.6);animation:capWord .35s cubic-bezier(.2,1.6,.4,1)}
-@keyframes capIn{from{opacity:.2;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes capWord{0%{transform:scale(.8)}60%{transform:scale(1.32)}100%{transform:scale(1.2)}}
-@media (prefers-reduced-motion:reduce){.assembled .wd.on,.assembled .wd.on::before,.assembled .wd.on::after,#subcap span.on{animation:none}}
 .stamp{position:absolute;right:22px;bottom:20px;z-index:4;padding:7px 15px;border:3px solid var(--ok);border-radius:11px;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ok);color:var(--ok);font:700 1.1rem/1 var(--sans);letter-spacing:.06em;opacity:0;transform:rotate(-10deg) scale(2.2);pointer-events:none}
 .sheet.complete .stamp{opacity:.82;transform:rotate(-10deg) scale(1);transition:opacity .25s .55s,transform .5s cubic-bezier(.3,1.6,.5,1) .55s}
 
@@ -1957,24 +1944,11 @@ function wordCum(text){
   });
   return cum;
 }
-let capEl=null,capChunk=-1;
-function subcap(ws,w){
-  if(!capEl){capEl=document.createElement("div");capEl.id="subcap";capEl.setAttribute("aria-hidden","true");document.body.appendChild(capEl)}
-  const CH=6,ch=Math.floor(w/CH);
-  if(ch!==capChunk||capEl.childElementCount===0){
-    capChunk=ch;capEl.innerHTML="";
-    ws.slice(ch*CH,ch*CH+CH).forEach(x=>{const e=document.createElement("span");e.textContent=x.textContent;capEl.appendChild(e)});
-    capEl.classList.remove("chunk");void capEl.offsetWidth;capEl.classList.add("chunk");
-  }
-  [...capEl.children].forEach((e,k)=>{const g=ch*CH+k;e.classList.toggle("on",g===w);e.classList.toggle("said",g<w)});
-  capEl.classList.add("show");
-}
-function hideCap(){if(capEl){capEl.classList.remove("show");capChunk=-1;setTimeout(()=>{if(capEl&&!capEl.classList.contains("show"))capEl.innerHTML=""},400)}}
 function markWord(i,w){
   const sp=[...$("assembled").querySelectorAll(".s")][i];if(!sp)return;
   const ws=wordify(sp);
   ws.forEach((x,k)=>{x.classList.toggle("on",k===w);x.classList.toggle("said",k<w)});
-  subcap(ws,w);
+
   const e=ws[w];if(e&&e.scrollIntoView&&!RM){const r=e.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-90)e.scrollIntoView({block:"center",behavior:"smooth"})}
 }
 function markSpeaking(i){
@@ -1986,7 +1960,6 @@ function markSpeaking(i){
     x.classList.toggle("spoken",sd);
     if(k!==i&&x._w)x._w.forEach(e=>e.classList.remove("on","said"));
   });
-  if(i<0)hideCap();else capChunk=-1;
   if(sp[i]&&sp[i].scrollIntoView&&!RM)sp[i].scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function gemDialog(){
