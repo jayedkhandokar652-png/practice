@@ -196,7 +196,44 @@ html[data-theme=dark] .mv-txt{-webkit-text-stroke-color:rgba(0,0,0,.75)}
 html[data-theme=dark] .mv-txt.t0{color:#d8c19a}
 .mv-lbl::after{content:"";position:absolute;left:50%;bottom:-8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c);border:1.5px solid #fff}
 @keyframes lblIn{from{opacity:0;transform:translate(-50%,-70%) scale(.6)}to{opacity:1;transform:translate(-50%,-100%)}}
-.mv-pin{width:22px;height:22px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 0 var(--c),0 4px 12px rgba(0,0,0,.5);animation:mvPulse 1.6s ease-out infinite}
+
+/* ===== তথ্য-কার্ড ও জোনের অ্যানিমেশন ===== */
+.mv-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--c,#4f8cff),#a75cff,var(--c,#4f8cff));background-size:200% 100%;animation:mvBar 3s linear infinite;border-radius:22px 22px 0 0}
+@keyframes mvBar{to{background-position:200% 0}}
+.mv-card.on>*{animation:cardUp .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0)*70ms + 80ms)}
+.mv-card.on>.mv-close,.mv-card.on>.mv-star{animation:none}
+@keyframes cardUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mv-head{display:flex;align-items:center;gap:12px;margin:0 90px 8px 0}
+.mv-head h3{margin:0}.mv-head .mv-en{display:block;margin:2px 0 0}
+.mv-ico{flex:none;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff));box-shadow:0 6px 18px color-mix(in srgb,var(--c) 45%,transparent);animation:icoFloat 3s ease-in-out infinite}
+@keyframes icoFloat{50%{transform:translateY(-4px) rotate(-4deg)}}
+.mv-names{align-items:stretch;flex-wrap:nowrap;gap:6px}
+.mv-names .nb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mv-names small{font:700 .68rem var(--sans);opacity:.65}
+.mv-names .arw{align-self:center;font-size:20px;color:#7b5cff;animation:arwGo 1.2s ease-in-out infinite;opacity:1}
+@keyframes arwGo{50%{transform:translateX(5px)}}
+.mv-names .nw em{color:#e0409f}
+.mv-story{display:flex;flex-direction:column;gap:7px;position:relative;padding-left:16px;border-left:3px solid color-mix(in srgb,var(--c,#4f8cff) 55%,transparent)}
+.mv-story p{margin:0;font:500 .95rem/1.7 var(--sans);position:relative;animation:cardUp .5s both}
+.mv-story p::before{content:"";position:absolute;left:-23px;top:.7em;width:9px;height:9px;border-radius:50%;background:var(--c,#4f8cff);box-shadow:0 0 0 3px var(--solid,var(--bg))}
+.mv-story p:nth-child(2){animation-delay:.25s}.mv-story p:nth-child(3){animation-delay:.4s}.mv-story p:nth-child(4){animation-delay:.55s}.mv-story p:nth-child(n+5){animation-delay:.7s}
+.mv-meter{display:flex;align-items:center;gap:8px;margin-top:10px;font:700 .74rem var(--sans)}
+.mv-meter .ml{opacity:.7;min-width:44px}
+.mv-meter .md{display:flex;gap:4px}.mv-meter .md i{width:22px;height:7px;border-radius:4px;background:var(--line)}
+.mv-meter.m3 .md i{background:#2f9e6e}.mv-meter.m2 .md i:nth-child(-n+2){background:#e08a1e}.mv-meter.m1 .md i:first-child{background:#d94a3a}
+.mv-meter .md i{transform-origin:left;animation:mtrGrow .6s both}.mv-meter .md i:nth-child(2){animation-delay:.15s}.mv-meter .md i:nth-child(3){animation-delay:.3s}
+@keyframes mtrGrow{from{transform:scaleX(0)}}
+.mv-meter .mt{opacity:.9}
+.leaflet-zones-pane path{animation:zFade .9s ease both}
+@keyframes zFade{from{opacity:0}}
+.mv-selz{stroke-dasharray:10 8;animation:zMarch 1.2s linear infinite,zGlow 2s ease-in-out infinite!important;stroke-linejoin:round}
+.mv-sell{stroke-dasharray:none;animation:zGlow 1.6s ease-in-out infinite!important}
+@keyframes zMarch{to{stroke-dashoffset:-36}}
+@keyframes zGlow{0%,100%{filter:drop-shadow(0 0 2px currentColor);fill-opacity:.3}50%{filter:drop-shadow(0 0 9px currentColor);fill-opacity:.5}}
+.mv-pin::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--c);opacity:0;animation:pinRing 1.8s ease-out infinite .5s}
+@keyframes pinRing{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mv-card::before,.mv-ico,.arw,.mv-selz,.mv-pin::after{animation:none!important}.mv-card.on>*,.mv-story p{animation:none!important}}
+.mv-pin{position:relative;width:22px;height:22px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 0 var(--c),0 4px 12px rgba(0,0,0,.5);animation:mvPulse 1.6s ease-out infinite}
 @keyframes mvPulse{0%{box-shadow:0 0 0 0 var(--c),0 4px 12px rgba(0,0,0,.5)}100%{box-shadow:0 0 0 22px transparent,0 4px 12px rgba(0,0,0,.5)}}
 .mv-lab{background:var(--solid,#fff);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:700 12px var(--sans);padding:3px 8px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .mv-lab::before{display:none}
@@ -1923,21 +1960,28 @@ function openSet(i){
     zSelP=false;if(ZD&&ZD.map[p.name]&&fly){zSelP=zoneSel(p)||false}
     const es=t=>String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
     const old=p.old&&p.old.length,now=p.now;
+    const nk=natK&&natK[p.name];
+    const ico=nk==="d"?"🏜️":nk==="s"?"🌊":nk==="m"?"⛰️":nk==="r"?"🏞️":nk==="l"?"💧":nk==="c"?"🌍":nk==="i"?"🏝️":nk==="f"?"🌿":({"দেশ/অঞ্চল":"🗺️","জনপদ":"🏞️","নগর":"🏙️","বন্দর":"⚓","দুর্গ":"🏰","যুদ্ধক্ষেত্র":"⚔️","প্রত্নস্থান":"🏺","নদী":"🌊","সাগর":"🌊","পর্বত":"⛰️"}[p.type]||"📍");
+    const lvl=t=>/^সঠিক|^ঠিক|প্রকৃত/.test(t)?3:/^অনিশ্চিত/.test(t)?1:2;
+    const meter=(lab,n,txt)=>'<div class="mv-meter m'+n+'"><span class="ml">'+lab+'</span><span class="md"><i></i><i></i><i></i></span><span class="mt">'+es(txt)+'</span></div>';
     let h='<button class="mv-close" type="button" aria-label="বন্ধ">×</button><button class="mv-star'+(starred()[p.name]?" on":"")+'" type="button" aria-label="কঠিন চিহ্ন">★</button>'+
-      '<h3>'+es(p.name)+'<span class="mv-en">'+es(p.en||"")+'</span></h3>'+
+      '<div class="mv-head"><div class="mv-ico" style="--c:'+c+'">'+ico+'</div><div><h3>'+es(p.name)+'</h3><span class="mv-en">'+es(p.en||"")+'</span></div></div>'+
       '<div class="mv-badges"><span class="mv-badge era" style="--c:'+c+'">'+es(p.era)+'</span><span class="mv-badge">'+es(p.type)+'</span></div>';
-    if(old||now)h+='<div class="mv-names">'+(old?'<span>আগের / অন্য নাম</span> <em>'+es(p.old.join(" / "))+'</em>':'')+(old&&now?' <s>→</s> ':'')+(now?'<span>'+(old?'এখন':'অবস্থান')+'</span> <em>'+es(now)+'</em>':'')+'</div>';
-    h+='<p class="mv-story">'+es(p.story||"")+'</p>';
+    if(old||now)h+='<div class="mv-names">'+(old?'<div class="nb"><small>আগের / অন্য নাম</small><em>'+es(p.old.join(" / "))+'</em></div>':'')+(old&&now?'<s class="arw">➜</s>':'')+(now?'<div class="nb nw"><small>'+(old?'এখন':'অবস্থান')+'</small><em>'+es(now)+'</em></div>':'')+'</div>';
+    const sents=String(p.story||"").split(/(?<=[।?!])\s*/).filter(Boolean);
+    h+='<div class="mv-story">'+sents.map(t=>'<p>'+es(t)+'</p>').join("")+'</div>';
     if(p.refs&&p.refs.length)h+='<div class="mv-ref">📖 বইয়ে: '+p.refs.map(r=>"অধ্যায় "+bn(r[0])+", পৃষ্ঠা "+bn(r[1])).join(" · ")+'</div>';
     const zq=ZD&&ZD.q&&ZD.q[p.name];
-    if(p.ac)h+='<div class="mv-note ac-'+(p.ac==="অনিশ্চিত"?"u":"a")+'"><b>অবস্থান: '+es(p.ac)+'</b> — '+es(p.an||"")+(p.ac==="ঠিক"?"":' <i>(বইয়ে সঠিক স্থান দেওয়া নেই; আমার অনুমান)</i>')+'</div>';
+    if(p.ac)h+=meter("অবস্থান",lvl(p.ac),p.ac)+'<div class="mv-note">'+es(p.an||"")+(p.ac==="ঠিক"?"":' <i>(বইয়ে সঠিক স্থান দেওয়া নেই; আমার অনুমান)</i>')+'</div>';
     if(p.lat==null)h+='<div class="mv-note">এই স্থানের সঠিক অবস্থান নিশ্চিত নয়, তাই ম্যাপে পিন বসানো হয়নি।</div>';
-    else if(ZD&&ZD.map[p.name])h+='<div class="mv-note"><b>জোন: '+es(zq||(ZD.map[p.name][0].indexOf("poly:")===0?"আনুমানিক — হাতে আঁকা, প্রাচীন সীমানা নিশ্চিত নয়":ZD.map[p.name][0].indexOf("dist:")===0?"আনুমানিক — বইয়ে দেওয়া আজকের অবস্থান ধরে জেলা মিলিয়ে":"সঠিক — এখনকার সীমানা অনুযায়ী (প্রাচীন সীমানা ভিন্ন ছিল)"))+'</b></div>';
+    else if(ZD&&ZD.map[p.name]){const zt=zq||(ZD.map[p.name][0].indexOf("poly:")===0?"আনুমানিক — হাতে আঁকা, প্রাচীন সীমানা নিশ্চিত নয়":ZD.map[p.name][0].indexOf("dist:")===0?"আনুমানিক — বইয়ে দেওয়া আজকের অবস্থান ধরে জেলা মিলিয়ে":"সঠিক — এখনকার সীমানা অনুযায়ী (প্রাচীন সীমানা ভিন্ন ছিল)");h+=meter("জোন",lvl(zt),zt.split(" — ")[0])+'<div class="mv-note">'+es(zt.indexOf(" — ")>0?zt.slice(zt.indexOf(" — ")+3):zt)+'</div>'}
     else if(/দেশ|জনপদ|সাগর|নদী/.test(p.type))h+='<div class="mv-note">বড় অঞ্চল বা নদীর জন্য পিন আনুমানিক কেন্দ্রে বসেছে; জোন আঁকা হয়নি।</div>';
     CARD.innerHTML=h;CARD.scrollTop=0;
     CARD.querySelector(".mv-close").onclick=closeCard;
     const st=CARD.querySelector(".mv-star");st.onclick=()=>{const m=starred();if(m[p.name])delete m[p.name];else m[p.name]=1;st.classList.toggle("on",!!m[p.name]);save()};
-    CARD.classList.add("on");
+    CARD.classList.remove("on");void CARD.offsetWidth;
+    [].forEach.call(CARD.children,(e,i)=>e.style.setProperty("--i",i));
+    CARD.style.setProperty("--c",c);CARD.classList.add("on");
     try{if(navigator.vibrate&&S.hap!==false)navigator.vibrate(10)}catch(e){}
   }
 
@@ -1990,11 +2034,11 @@ function openSet(i){
       else if(t==="poly")(ZD.poly[k]||[]).forEach(r=>ring.push(r));
       else if(t==="line")lines.push(ZD.line[k]);
     });
-    if(lines.length){const ll=L.polyline(lines[0],{pane:"zones",renderer:zr,color:c,weight:7,opacity:.95,lineJoin:"round"});g.addLayer(ll);zSel=g.addTo(map);
+    if(lines.length){const ll=L.polyline(lines[0],{pane:"zones",renderer:zr,color:c,weight:7,opacity:.95,lineJoin:"round",className:"mv-selz mv-sell"});g.addLayer(ll);zSel=g.addTo(map);
       try{map.flyToBounds(ll.getBounds(),{padding:[40,170],maxZoom:8,duration:1})}catch(e){}return true}
     if(!ring.length)return;
     const poly=m.every(x=>x.startsWith("poly:"));
-    const pg=zpoly(ring,c,{weight:3,opacity:1,fillOpacity:.36,dashArray:poly?"7 6":null});
+    const pg=zpoly(ring,c,{weight:3,opacity:1,fillOpacity:.36,dashArray:poly?"7 6":null,className:"mv-selz"});
     g.addLayer(pg);zSel=g.addTo(map);
     try{map.flyToBounds(pg.getBounds(),{padding:[40,170],maxZoom:9,duration:1})}catch(e){}
     return poly;
