@@ -184,6 +184,16 @@ body[data-view="practice"] .wrap{max-width:820px}
 .mv-close{right:10px}.mv-star{right:50px}.mv-star.on{color:#f0b429;background:rgba(240,180,41,.16)}
 .mv-card h3{margin-right:92px}
 .mv-lbl{position:absolute;left:0;top:-7px;transform:translate(-50%,-100%);white-space:nowrap;padding:3px 9px;border-radius:999px;background:var(--solid,#fff);color:var(--ink);border:2px solid var(--c);font:700 11.5px/1.25 var(--sans);box-shadow:0 4px 12px rgba(0,0,0,.28);cursor:pointer;animation:lblIn .3s cubic-bezier(.2,1.5,.4,1) both}
+.mv-txt{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font-family:var(--sans);font-weight:700;color:var(--ink);cursor:pointer;pointer-events:auto;-webkit-text-stroke:3px rgba(255,255,255,.85);paint-order:stroke fill;letter-spacing:.04em;animation:lblFade .35s both}
+.mv-txt.t0{letter-spacing:.22em;font-weight:800;color:#6b5a44;text-transform:none}
+.mv-txt.t1{font-weight:800}
+.mv-txt.t2{font-weight:600;color:var(--c)}
+.mv-txt.sea{font-style:italic;color:#2f78c4;font-weight:600}
+.mv-txt.riv{font-style:italic;color:#1a8fd0;letter-spacing:.08em}
+@keyframes lblFade{from{opacity:0}to{opacity:1}}
+.mv-dark .mv-txt{-webkit-text-stroke-color:rgba(0,0,0,.75)}
+html[data-theme=dark] .mv-txt{-webkit-text-stroke-color:rgba(0,0,0,.75)}
+html[data-theme=dark] .mv-txt.t0{color:#d8c19a}
 .mv-lbl::after{content:"";position:absolute;left:50%;bottom:-8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c);border:1.5px solid #fff}
 @keyframes lblIn{from{opacity:0;transform:translate(-50%,-70%) scale(.6)}to{opacity:1;transform:translate(-50%,-100%)}}
 .mv-pin{width:22px;height:22px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 0 var(--c),0 4px 12px rgba(0,0,0,.5);animation:mvPulse 1.6s ease-out infinite}
@@ -1827,29 +1837,50 @@ function openSet(i){
   /* নাম-লেবেল: পিনের ওপরেই নাম ভাসে; গাদাগাদি হলে গুরুত্বপূর্ণগুলো আগে দেখায়, বাকিগুলো ছোট বিন্দু — জুম করলে আরও নাম ফোটে */
   let lblLayer=null,dotLayer=null,raf=0,cv=null;
   const wt=p=>(p.refs?p.refs.length:0)*2+({"দেশ/অঞ্চল":3,"জনপদ":3,"নগর":3,"সাগর":2,"নদী":2}[p.type]||1)-(p.name.length>14?1:0);
+  /* ম্যাপের মতো স্তর: মহাদেশ/মহাসাগর → দেশ → অঞ্চল → নগর → ছোট স্থান; জুম বাড়লে নিচের স্তর ফোটে ও লেখা বড় হয় */
+  const MINZ=[2,3,5,7,9],BASEF=[18,14.5,12.5,11.5,11];
+  let natK=null;
+  function tier(p){
+    if(!natK){natK={};if(ZD&&ZD.nat)ZD.nat.forEach(([n,k])=>natK[n]=k)}
+    const k=natK[p.name];
+    if(k==="c"||/মহাসাগর/.test(p.name))return 0;
+    if(k==="s")return 1;
+    if(k)return 2;
+    if(p.type==="দেশ/অঞ্চল")return ZD&&ZD.map[p.name]&&/^cty:/.test(ZD.map[p.name][0])?1:2;
+    if(p.type==="জনপদ"||p.type==="নদী"||p.type==="পর্বত"||p.type==="সাগর")return 2;
+    if(/নগর|বন্দর|দুর্গ|প্রত্নস্থান/.test(p.type))return 3;
+    return 4;
+  }
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function refresh(){
     if(!map||!P)return;
     if(lblLayer)map.removeLayer(lblLayer);if(dotLayer)map.removeLayer(dotLayer);
     lblLayer=L.layerGroup();dotLayer=L.layerGroup();cv=cv||L.canvas({padding:.3});
-    const bd=map.getBounds().pad(.05),size=map.getSize(),boxes=[];let shown=0,hidden=0,vis=0;
-    const cand=P.filter(p=>p.lat!=null&&(!era||p.era===era)&&bd.contains([p.lat,p.lon])).sort((a,b)=>wt(b)-wt(a)).slice(0,400);
+    const bd=map.getBounds().pad(.05),size=map.getSize(),boxes=[],z=map.getZoom();let shown=0,hidden=0,vis=0;
+    const cand=P.filter(p=>p.lat!=null&&(!era||p.era===era)&&bd.contains([p.lat,p.lon])).map(p=>(p._t=tier(p),p)).sort((a,b)=>a._t-b._t||wt(b)-wt(a)).slice(0,500);
     cand.forEach(p=>{
-      vis++;const pt=map.latLngToContainerPoint([p.lat,p.lon]);
-      const w=p.name.length*7.6+26,h=24,bx={l:pt.x-w/2,r:pt.x+w/2,t:pt.y-h-12,b:pt.y+4};
-      let ok=shown<70&&bx.l>-10&&bx.r<size.x+10&&bx.t>-4;
+      vis++;const t=p._t;
+      if(z<MINZ[t]-(t>=3&&wt(p)>=7?1:0)){ if(t>=3&&z>=5){hidden++;const d=L.circleMarker([p.lat,p.lon],{renderer:cv,radius:4,color:"#fff",weight:1,fillColor:col(p),fillOpacity:.85});d.on("click",()=>{select(p,false);map.flyTo([p.lat,p.lon],Math.min(z+2,10),{duration:.8})});dotLayer.addLayer(d)} return}
+      const pt=map.latLngToContainerPoint([p.lat,p.lon]);
+      const fs=Math.min(BASEF[t]+Math.max(0,z-MINZ[t])*(t<2?1.6:.7),t<2?30:16);
+      const text=t<3,w=p.name.length*(fs*.62)+(text?10:26),h=text?fs+6:24;
+      const bx=text?{l:pt.x-w/2,r:pt.x+w/2,t:pt.y-h/2,b:pt.y+h/2}:{l:pt.x-w/2,r:pt.x+w/2,t:pt.y-h-12,b:pt.y+4};
+      let ok=shown<90&&bx.l>-10&&bx.r<size.x+10&&bx.t>-4;
       if(ok)for(const o of boxes){if(bx.l<o.r+3&&bx.r>o.l-3&&bx.t<o.b+3&&bx.b>o.t-3){ok=false;break}}
       if(ok){
         boxes.push(bx);shown++;
-        const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"",html:'<div class="mv-lbl" style="--c:'+col(p)+'">'+String(p.name).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div>',iconSize:[0,0]}),keyboard:false});
+        const k=natK[p.name],cls=text?"mv-txt t"+t+(k==="s"?" sea":"")+(k==="r"?" riv":""):"mv-lbl";
+        const html=text?'<div class="'+cls+'" style="font-size:'+fs.toFixed(1)+'px;--c:'+col(p)+'">'+esc(p.name)+'</div>':'<div class="mv-lbl" style="--c:'+col(p)+'">'+esc(p.name)+'</div>';
+        const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"",html:html,iconSize:[0,0]}),keyboard:false});
         m.on("click",()=>select(p,false));lblLayer.addLayer(m);
-      }else{
+      }else if(t>=3){
         hidden++;
         const d=L.circleMarker([p.lat,p.lon],{renderer:cv,radius:5,color:"#fff",weight:1.5,fillColor:col(p),fillOpacity:.92});
         d.on("click",()=>{select(p,false);if(map.getZoom()<9)map.flyTo([p.lat,p.lon],Math.min(map.getZoom()+2,10),{duration:.8})});dotLayer.addLayer(d);
       }
     });
     dotLayer.addTo(map);lblLayer.addTo(map);
-    $("mvCount").textContent=bn(vis)+"টি স্থান এই এলাকায়"+(era?" · "+era:"")+(hidden?" · জুম করলে আরও নাম ফোটে":"");
+    $("mvCount").textContent=bn(vis)+"টি স্থান এই এলাকায়"+(era?" · "+era:"")+" · জুম করলে ছোট স্থানের নাম ফোটে";
   }
   function draw(){refresh()}
   function sched(){cancelAnimationFrame(raf);raf=requestAnimationFrame(refresh)}
