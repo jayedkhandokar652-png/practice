@@ -153,6 +153,8 @@ body[data-view="practice"] .wrap{max-width:820px}
 .mv-chips{position:relative;z-index:1100;display:flex;gap:8px;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none}
 .mv-chips::-webkit-scrollbar{display:none}
 .mv-chip{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .82rem var(--sans);cursor:pointer;white-space:nowrap}
+.mv-zc{padding-top:0}.mv-zc .mv-chip{font-size:.76rem;padding:5px 11px}.mv-zc .mv-chip.on{background:var(--c);color:#fff}
+.mv-zt{font:700 .8rem var(--sans);padding:3px 9px;border-radius:8px}
 .mv-chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c,#888)}
 .mv-chip.on{background:var(--c,#2f6fff);border-color:transparent;color:#fff}.mv-chip.on i{background:#fff}
 .mv-res{position:absolute;z-index:1300;left:14px;right:14px;top:max(60px,calc(env(safe-area-inset-top) + 56px));max-height:56vh;overflow:auto;border-radius:16px;border:1px solid var(--line);background:var(--solid,var(--bg));box-shadow:0 24px 50px -16px rgba(0,0,0,.55);display:none}
@@ -857,6 +859,7 @@ body[data-view="practice"] .wrap{max-width:820px}
     <div class="mv-sw"><input id="mvQ" type="search" autocomplete="off" placeholder="স্থানের নাম খোঁজো (পুরোনো বা নতুন)" enterkeyhint="search"><button class="mv-x" id="mvX" type="button" aria-label="মোছো">×</button></div>
   </div>
   <div class="mv-chips" id="mvChips"></div>
+  <div class="mv-chips mv-zc" id="mvZ"></div>
   <div class="mv-count" id="mvCount"></div>
   <div class="mv-res" id="mvRes"></div>
   <div id="mvmap"></div>
@@ -1873,7 +1876,7 @@ function openSet(i){
     RES.classList.add("on");
   }
   const starred=()=>(S.mstar=S.mstar||{});
-  function closeCard(){CARD.classList.remove("on");if(pin){map.removeLayer(pin);pin=null}cur=null}
+  function closeCard(){CARD.classList.remove("on");if(zSel){map.removeLayer(zSel);zSel=null}if(pin){map.removeLayer(pin);pin=null}cur=null}
   function select(p,fly){
     cur=p;const c=col(p);
     if(pin){map.removeLayer(pin);pin=null}
@@ -1884,6 +1887,8 @@ function openSet(i){
       if(fly)map.flyTo([p.lat,p.lon],Math.max(map.getZoom(),z),{duration:1.1});
       else map.panTo([p.lat,p.lon]);
     }
+    if(zSel){map.removeLayer(zSel);zSel=null}
+    zSelP=false;if(ZD&&ZD.map[p.name]&&fly){zSelP=zoneSel(p)||false}
     const es=t=>String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
     const old=p.old&&p.old.length,now=p.now;
     let h='<button class="mv-close" type="button" aria-label="বন্ধ">×</button><button class="mv-star'+(starred()[p.name]?" on":"")+'" type="button" aria-label="কঠিন চিহ্ন">★</button>'+
@@ -1893,6 +1898,7 @@ function openSet(i){
     h+='<p class="mv-story">'+es(p.story||"")+'</p>';
     if(p.refs&&p.refs.length)h+='<div class="mv-ref">📖 বইয়ে: '+p.refs.map(r=>"অধ্যায় "+bn(r[0])+", পৃষ্ঠা "+bn(r[1])).join(" · ")+'</div>';
     if(p.lat==null)h+='<div class="mv-note">এই স্থানের সঠিক অবস্থান নিশ্চিত নয়, তাই ম্যাপে পিন বসানো হয়নি।</div>';
+    else if(ZD&&ZD.map[p.name])h+='<div class="mv-note">'+(zSelP?'রঙিন জোনটি বইয়ে দেওয়া অবস্থানের ভিত্তিতে আনুমানিক আঁকা।':'রঙিন জোন: এখনকার সীমানা অনুযায়ী — প্রাচীন সীমানা ভিন্ন ছিল।')+'</div>';
     else if(/দেশ|জনপদ|সাগর|নদী/.test(p.type))h+='<div class="mv-note">বড় অঞ্চল বা নদীর জন্য পিন আনুমানিক কেন্দ্রে বসেছে।</div>';
     CARD.innerHTML=h;CARD.scrollTop=0;
     CARD.querySelector(".mv-close").onclick=closeCard;
@@ -1900,17 +1906,69 @@ function openSet(i){
     CARD.classList.add("on");
     try{if(navigator.vibrate&&S.hap!==false)navigator.vibrate(10)}catch(e){}
   }
+
+  /* ===== সীমানার রঙিন জোন ===== */
+  let ZD=null,zon={cty:true,div:true,dist:false},zBase=null,zSel=null,zSelP=null,zpane=false;
+  const DIVC={"ঢাকা":"#e0409f","চট্টগ্রাম":"#2f9e6e","রাজশাহী":"#e08a1e","খুলনা":"#2f6fff","বরিশাল":"#8a3cf0","সিলেট":"#14a8b8","রংপুর":"#d94a3a","ময়মনসিংহ":"#a3b01c"};
+  const CTYC=["#7c6cf0","#e0763c","#2fa37a","#d9488a","#3b8fd9","#b0a020","#9a5bd0","#d9603c"];
+  const hue=i=>"hsl("+((i*137.5)%360)+",62%,52%)";
+  async function loadZones(){
+    if(ZD)return;
+    try{const r=await fetch("zones.json");ZD=await r.json()}catch(e){ZD=null}
+  }
+  function zpoly(rings,col,o,tip){
+    const pg=L.polygon(rings,Object.assign({pane:"zones",renderer:zr,color:col,fillColor:col,lineJoin:"round"},o));
+    if(tip)pg.bindTooltip(tip,{sticky:true,className:"mv-zt"});
+    return pg;
+  }
+  let zr=null;
+  function zones(){
+    if(!map||!ZD)return;
+    if(!zpane){map.createPane("zones").style.zIndex=350;zr=L.svg({pane:"zones"});zpane=true}
+    if(zBase)map.removeLayer(zBase);
+    const g=L.layerGroup();
+    if(zon.cty){let i=0;for(const k in ZD.cty){g.addLayer(zpoly(ZD.cty[k],CTYC[i++%CTYC.length],{weight:1.2,opacity:.7,fillOpacity:.13}));}}
+    if(zon.dist){let i=0;for(const k in ZD.dist){const z=ZD.dist[k];g.addLayer(zpoly(z.r,hue(i++),{weight:1,opacity:.85,fillOpacity:.3},k+" জেলা · "+z.d+" বিভাগ"))}}
+    if(zon.div){for(const k in ZD.div){g.addLayer(zpoly(ZD.div[k].r,DIVC[k]||"#888",{weight:zon.dist?3:2,opacity:.95,fillOpacity:zon.dist?0:.24},k+" বিভাগ"))}}
+    zBase=g.addTo(map);
+  }
+  function zchips(){
+    const h=$("mvZ");h.innerHTML="";
+    [["div","বিভাগ","#e0409f"],["dist","জেলা","#2f9e6e"],["cty","দেশ","#7c6cf0"]].forEach(([k,t,c])=>{
+      const b=document.createElement("button");b.type="button";b.className="mv-chip"+(zon[k]?" on":"");b.style.setProperty("--c",c);b.innerHTML="<i></i>জোন: "+t;
+      b.onclick=()=>{zon[k]=!zon[k];zchips();zones()};h.appendChild(b);
+    });
+  }
+  function zoneSel(p){
+    if(zSel){map.removeLayer(zSel);zSel=null}
+    if(!ZD||!zpane)return;
+    const m=ZD.map[p.name];if(!m)return;
+    const c=col(p),g=L.layerGroup();let ring=[];
+    m.forEach(ref=>{
+      const [t,k]=ref.split(":");
+      if(t==="cty")(ZD.cty[k]||[]).forEach(r=>ring.push(r));
+      else if(t==="dist")((ZD.dist[k]||{}).r||[]).forEach(r=>ring.push(r));
+      else if(t==="div")((ZD.div[k]||{}).r||[]).forEach(r=>ring.push(r));
+      else if(t==="poly")(ZD.poly[k]||[]).forEach(r=>ring.push(r));
+    });
+    if(!ring.length)return;
+    const poly=m.every(x=>x.startsWith("poly:"));
+    const pg=zpoly(ring,c,{weight:3,opacity:1,fillOpacity:.36,dashArray:poly?"7 6":null});
+    g.addLayer(pg);zSel=g.addTo(map);
+    try{map.flyToBounds(pg.getBounds(),{padding:[40,170],maxZoom:9,duration:1})}catch(e){}
+    return poly;
+  }
   async function open(){
     mv.classList.add("on");document.documentElement.style.overflow="hidden";
     try{
-      await Promise.all([loadLeaflet(),loadData()]);
+      await Promise.all([loadLeaflet(),loadData(),loadZones()]);
     }catch(e){
       CARD.innerHTML='<p class="mv-story">ম্যাপ লোড করতে ইন্টারনেট দরকার। সংযোগ দেখে আবার চেষ্টা করো।</p>';CARD.classList.add("on");return;
     }
     if(!map){
       map=L.map("mvmap",{zoomControl:false,attributionControl:true,worldCopyJump:true,minZoom:2}).setView([23.9,90.0],6);
       L.control.zoom({position:"bottomright"}).addTo(map);
-      setTiles();chips();draw();map.on("moveend zoomend",sched);
+      setTiles();chips();zchips();zones();draw();map.attributionControl.addAttribution('সীমানা © geoBoundaries (CC BY 4.0), Natural Earth');map.on("moveend zoomend",sched);
       new MutationObserver(setTiles).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
     }
     setTimeout(()=>map.invalidateSize(),60);
