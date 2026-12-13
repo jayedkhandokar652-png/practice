@@ -154,6 +154,7 @@ body[data-view="practice"] .wrap{max-width:820px}
 .mv-chips::-webkit-scrollbar{display:none}
 .mv-chip{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .82rem var(--sans);cursor:pointer;white-space:nowrap}
 .mv-zc{padding-top:0}.mv-zc .mv-chip{font-size:.76rem;padding:5px 11px}.mv-zc .mv-chip.on{background:var(--c);color:#fff}
+.mv-note.ac-u{border-left:3px solid #d94a3a}.mv-note.ac-a{border-left:3px solid #e08a1e}.mv-note i{opacity:.7}
 .mv-zt{font:700 .8rem var(--sans);padding:3px 9px;border-radius:8px}
 .mv-chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c,#888)}
 .mv-chip.on{background:var(--c,#2f6fff);border-color:transparent;color:#fff}.mv-chip.on i{background:#fff}
@@ -1897,9 +1898,11 @@ function openSet(i){
     if(old||now)h+='<div class="mv-names">'+(old?'<span>আগের / অন্য নাম</span> <em>'+es(p.old.join(" / "))+'</em>':'')+(old&&now?' <s>→</s> ':'')+(now?'<span>'+(old?'এখন':'অবস্থান')+'</span> <em>'+es(now)+'</em>':'')+'</div>';
     h+='<p class="mv-story">'+es(p.story||"")+'</p>';
     if(p.refs&&p.refs.length)h+='<div class="mv-ref">📖 বইয়ে: '+p.refs.map(r=>"অধ্যায় "+bn(r[0])+", পৃষ্ঠা "+bn(r[1])).join(" · ")+'</div>';
+    const zq=ZD&&ZD.q&&ZD.q[p.name];
+    if(p.ac)h+='<div class="mv-note ac-'+(p.ac==="অনিশ্চিত"?"u":"a")+'"><b>অবস্থান: '+es(p.ac)+'</b> — '+es(p.an||"")+(p.ac==="ঠিক"?"":' <i>(বইয়ে সঠিক স্থান দেওয়া নেই; আমার অনুমান)</i>')+'</div>';
     if(p.lat==null)h+='<div class="mv-note">এই স্থানের সঠিক অবস্থান নিশ্চিত নয়, তাই ম্যাপে পিন বসানো হয়নি।</div>';
-    else if(ZD&&ZD.map[p.name])h+='<div class="mv-note">'+(zSelP?'রঙিন জোনটি বইয়ে দেওয়া অবস্থানের ভিত্তিতে আনুমানিক আঁকা।':'রঙিন জোন: এখনকার সীমানা অনুযায়ী — প্রাচীন সীমানা ভিন্ন ছিল।')+'</div>';
-    else if(/দেশ|জনপদ|সাগর|নদী/.test(p.type))h+='<div class="mv-note">বড় অঞ্চল বা নদীর জন্য পিন আনুমানিক কেন্দ্রে বসেছে।</div>';
+    else if(ZD&&ZD.map[p.name])h+='<div class="mv-note"><b>জোন: '+es(zq||(ZD.map[p.name][0].indexOf("poly:")===0?"আনুমানিক — হাতে আঁকা, প্রাচীন সীমানা নিশ্চিত নয়":ZD.map[p.name][0].indexOf("dist:")===0?"আনুমানিক — বইয়ে দেওয়া আজকের অবস্থান ধরে জেলা মিলিয়ে":"সঠিক — এখনকার সীমানা অনুযায়ী (প্রাচীন সীমানা ভিন্ন ছিল)"))+'</b></div>';
+    else if(/দেশ|জনপদ|সাগর|নদী/.test(p.type))h+='<div class="mv-note">বড় অঞ্চল বা নদীর জন্য পিন আনুমানিক কেন্দ্রে বসেছে; জোন আঁকা হয়নি।</div>';
     CARD.innerHTML=h;CARD.scrollTop=0;
     CARD.querySelector(".mv-close").onclick=closeCard;
     const st=CARD.querySelector(".mv-star");st.onclick=()=>{const m=starred();if(m[p.name])delete m[p.name];else m[p.name]=1;st.classList.toggle("on",!!m[p.name]);save()};
