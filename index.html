@@ -180,6 +180,9 @@ body[data-view="practice"] .wrap{max-width:820px}
 .mv-close,.mv-star{position:absolute;top:10px;width:34px;height:34px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px;cursor:pointer;display:grid;place-items:center}
 .mv-close{right:10px}.mv-star{right:50px}.mv-star.on{color:#f0b429;background:rgba(240,180,41,.16)}
 .mv-card h3{margin-right:92px}
+.mv-lbl{position:absolute;left:0;top:-7px;transform:translate(-50%,-100%);white-space:nowrap;padding:3px 9px;border-radius:999px;background:var(--solid,#fff);color:var(--ink);border:2px solid var(--c);font:700 11.5px/1.25 var(--sans);box-shadow:0 4px 12px rgba(0,0,0,.28);cursor:pointer;animation:lblIn .3s cubic-bezier(.2,1.5,.4,1) both}
+.mv-lbl::after{content:"";position:absolute;left:50%;bottom:-8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c);border:1.5px solid #fff}
+@keyframes lblIn{from{opacity:0;transform:translate(-50%,-70%) scale(.6)}to{opacity:1;transform:translate(-50%,-100%)}}
 .mv-pin{width:22px;height:22px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 0 var(--c),0 4px 12px rgba(0,0,0,.5);animation:mvPulse 1.6s ease-out infinite}
 @keyframes mvPulse{0%{box-shadow:0 0 0 0 var(--c),0 4px 12px rgba(0,0,0,.5)}100%{box-shadow:0 0 0 22px transparent,0 4px 12px rgba(0,0,0,.5)}}
 .mv-lab{background:var(--solid,#fff);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:700 12px var(--sans);padding:3px 8px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
@@ -1817,17 +1820,35 @@ function openSet(i){
       b.onclick=()=>{era=k;chips();draw();closeCard()};h.appendChild(b);
     });
   }
-  function draw(){
-    if(layer)map.removeLayer(layer);
-    const cv=L.canvas({padding:.5});layer=L.layerGroup();let n=0;
-    P.forEach(p=>{
-      if(p.lat==null||(era&&p.era!==era))return;n++;
-      const m=L.circleMarker([p.lat,p.lon],{renderer:cv,radius:6.5,color:"#fff",weight:1.5,fillColor:col(p),fillOpacity:.92});
-      m.on("click",()=>select(p,false));layer.addLayer(m);
+  /* নাম-লেবেল: পিনের ওপরেই নাম ভাসে; গাদাগাদি হলে গুরুত্বপূর্ণগুলো আগে দেখায়, বাকিগুলো ছোট বিন্দু — জুম করলে আরও নাম ফোটে */
+  let lblLayer=null,dotLayer=null,raf=0,cv=null;
+  const wt=p=>(p.refs?p.refs.length:0)*2+({"দেশ/অঞ্চল":3,"জনপদ":3,"নগর":3,"সাগর":2,"নদী":2}[p.type]||1)-(p.name.length>14?1:0);
+  function refresh(){
+    if(!map||!P)return;
+    if(lblLayer)map.removeLayer(lblLayer);if(dotLayer)map.removeLayer(dotLayer);
+    lblLayer=L.layerGroup();dotLayer=L.layerGroup();cv=cv||L.canvas({padding:.3});
+    const bd=map.getBounds().pad(.05),size=map.getSize(),boxes=[];let shown=0,hidden=0,vis=0;
+    const cand=P.filter(p=>p.lat!=null&&(!era||p.era===era)&&bd.contains([p.lat,p.lon])).sort((a,b)=>wt(b)-wt(a)).slice(0,400);
+    cand.forEach(p=>{
+      vis++;const pt=map.latLngToContainerPoint([p.lat,p.lon]);
+      const w=p.name.length*7.6+26,h=24,bx={l:pt.x-w/2,r:pt.x+w/2,t:pt.y-h-12,b:pt.y+4};
+      let ok=shown<70&&bx.l>-10&&bx.r<size.x+10&&bx.t>-4;
+      if(ok)for(const o of boxes){if(bx.l<o.r+3&&bx.r>o.l-3&&bx.t<o.b+3&&bx.b>o.t-3){ok=false;break}}
+      if(ok){
+        boxes.push(bx);shown++;
+        const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"",html:'<div class="mv-lbl" style="--c:'+col(p)+'">'+String(p.name).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div>',iconSize:[0,0]}),keyboard:false});
+        m.on("click",()=>select(p,false));lblLayer.addLayer(m);
+      }else{
+        hidden++;
+        const d=L.circleMarker([p.lat,p.lon],{renderer:cv,radius:5,color:"#fff",weight:1.5,fillColor:col(p),fillOpacity:.92});
+        d.on("click",()=>{select(p,false);if(map.getZoom()<9)map.flyTo([p.lat,p.lon],Math.min(map.getZoom()+2,10),{duration:.8})});dotLayer.addLayer(d);
+      }
     });
-    layer.addTo(map);
-    $("mvCount").textContent=bn(n)+"টি স্থান ম্যাপে"+(era?" · "+era:"");
+    dotLayer.addTo(map);lblLayer.addTo(map);
+    $("mvCount").textContent=bn(vis)+"টি স্থান এই এলাকায়"+(era?" · "+era:"")+(hidden?" · জুম করলে আরও নাম ফোটে":"");
   }
+  function draw(){refresh()}
+  function sched(){cancelAnimationFrame(raf);raf=requestAnimationFrame(refresh)}
   function search(t){
     const q=nz(t);if(!q){RES.classList.remove("on");return}
     const sc=[];
@@ -1889,7 +1910,7 @@ function openSet(i){
     if(!map){
       map=L.map("mvmap",{zoomControl:false,attributionControl:true,worldCopyJump:true,minZoom:2}).setView([23.9,90.0],6);
       L.control.zoom({position:"bottomright"}).addTo(map);
-      setTiles();chips();draw();
+      setTiles();chips();draw();map.on("moveend zoomend",sched);
       new MutationObserver(setTiles).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
     }
     setTimeout(()=>map.invalidateSize(),60);
