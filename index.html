@@ -1913,7 +1913,7 @@ function openSet(i){
   /* ===== সীমানার রঙিন জোন ===== */
   let ZD=null,zon={cty:true,div:true,dist:false,nat:true},zBase=null,zSel=null,zSelP=null,zpane=false;
   const DIVC={"ঢাকা":"#e0409f","চট্টগ্রাম":"#2f9e6e","রাজশাহী":"#e08a1e","খুলনা":"#2f6fff","বরিশাল":"#8a3cf0","সিলেট":"#14a8b8","রংপুর":"#d94a3a","ময়মনসিংহ":"#a3b01c"};
-  const NATC={d:"#d9a441",s:"#2f8fe0",m:"#8a6a4a",l:"#2fb7d0",r:"#1fa0e8",i:"#2f9e6e",f:"#1f8a4a"};
+  const NATC={c:"#a08a6a",d:"#d9a441",s:"#2f8fe0",m:"#8a6a4a",l:"#2fb7d0",r:"#1fa0e8",i:"#2f9e6e",f:"#1f8a4a"};
   const CTYC=["#7c6cf0","#e0763c","#2fa37a","#d9488a","#3b8fd9","#b0a020","#9a5bd0","#d9603c"];
   const hue=i=>"hsl("+((i*137.5)%360)+",62%,52%)";
   async function loadZones(){
@@ -1934,7 +1934,7 @@ function openSet(i){
     if(zon.cty){let i=0;for(const k in ZD.cty){g.addLayer(zpoly(ZD.cty[k],CTYC[i++%CTYC.length],{weight:1.2,opacity:.7,fillOpacity:.13}));}}
     if(zon.nat&&ZD.nat){ZD.nat.forEach(([n,t])=>{const m=ZD.map[n];if(!m)return;const c=NATC[t],[ty,k]=m[0].split(":");
       if(ty==="line"){const l=L.polyline(ZD.line[k],{pane:"zones",renderer:zr,color:c,weight:4,opacity:.8,lineJoin:"round"});l.bindTooltip(n,{sticky:true,className:"mv-zt"});g.addLayer(l)}
-      else g.addLayer(zpoly(ZD.poly[k],c,{weight:1.2,opacity:.8,fillOpacity:t==="s"?.1:.25,dashArray:t==="s"?"4 5":null},n))})}
+      else g.addLayer(zpoly(ZD.poly[k],c,{weight:1.2,opacity:.8,fillOpacity:t==="s"?.1:t==="c"?.1:.25,dashArray:t==="s"?"4 5":null},n))})}
     if(zon.dist){let i=0;for(const k in ZD.dist){const z=ZD.dist[k];g.addLayer(zpoly(z.r,hue(i++),{weight:1,opacity:.85,fillOpacity:.3},k+" জেলা · "+z.d+" বিভাগ"))}}
     if(zon.div){for(const k in ZD.div){g.addLayer(zpoly(ZD.div[k].r,DIVC[k]||"#888",{weight:zon.dist?3:2,opacity:.95,fillOpacity:zon.dist?0:.24},k+" বিভাগ"))}}
     zBase=g.addTo(map);
