@@ -1866,7 +1866,7 @@ function openSet(i){
     let h='<button class="mv-close" type="button" aria-label="বন্ধ">×</button><button class="mv-star'+(starred()[p.name]?" on":"")+'" type="button" aria-label="কঠিন চিহ্ন">★</button>'+
       '<h3>'+es(p.name)+'<span class="mv-en">'+es(p.en||"")+'</span></h3>'+
       '<div class="mv-badges"><span class="mv-badge era" style="--c:'+c+'">'+es(p.era)+'</span><span class="mv-badge">'+es(p.type)+'</span></div>';
-    if(old||now)h+='<div class="mv-names">'+(old?'<span>আগের নাম</span> <em>'+es(p.old.join(" / "))+'</em>':'')+(old&&now?' <s>→</s> ':'')+(now?'<span>'+(old?'এখন':'অবস্থান')+'</span> <em>'+es(now)+'</em>':'')+'</div>';
+    if(old||now)h+='<div class="mv-names">'+(old?'<span>আগের / অন্য নাম</span> <em>'+es(p.old.join(" / "))+'</em>':'')+(old&&now?' <s>→</s> ':'')+(now?'<span>'+(old?'এখন':'অবস্থান')+'</span> <em>'+es(now)+'</em>':'')+'</div>';
     h+='<p class="mv-story">'+es(p.story||"")+'</p>';
     if(p.refs&&p.refs.length)h+='<div class="mv-ref">📖 বইয়ে: '+p.refs.map(r=>"অধ্যায় "+bn(r[0])+", পৃষ্ঠা "+bn(r[1])).join(" · ")+'</div>';
     if(p.lat==null)h+='<div class="mv-note">এই স্থানের সঠিক অবস্থান নিশ্চিত নয়, তাই ম্যাপে পিন বসানো হয়নি।</div>';
