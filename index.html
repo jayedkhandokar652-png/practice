@@ -2009,7 +2009,7 @@ function openSet(i){
     if(!map){
       map=L.map("mvmap",{zoomControl:false,attributionControl:true,worldCopyJump:true,minZoom:2}).setView([23.9,90.0],6);
       L.control.zoom({position:"bottomright"}).addTo(map);
-      setTiles();chips();zchips();zones();draw();map.attributionControl.addAttribution('সীমানা © geoBoundaries (CC BY 4.0), Natural Earth');map.on("moveend zoomend",sched);
+      setTiles();chips();zchips();zones();draw();map.attributionControl.addAttribution('সীমানা © geoBoundaries (CC BY 4.0), Natural Earth (public domain)');map.on("moveend zoomend",sched);
       new MutationObserver(setTiles).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
     }
     setTimeout(()=>map.invalidateSize(),60);
