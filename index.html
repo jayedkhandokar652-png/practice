@@ -198,7 +198,11 @@ html[data-theme=dark] .mv-txt.t0{color:#d8c19a}
 @keyframes lblIn{from{opacity:0;transform:translate(-50%,-70%) scale(.6)}to{opacity:1;transform:translate(-50%,-100%)}}
 
 
-.leaflet-zsh-pane{transform:translate(4px,10px);filter:blur(3px)}.leaflet-zw3-pane{transform:translate(2px,6px)}.leaflet-zw2-pane{transform:translate(1px,4px)}.leaflet-zw1-pane{transform:translate(1px,2px)}
+.leaflet-zsh-pane{transform:translate(4px,10px);filter:blur(3px)}.leaflet-zw3-pane{transform:translate(2px,6px)}.leaflet-zw2-pane{transform:translate(1px,4px)}.leaflet-zw1-pane{transform:translate(1px,2px)}.mv-jl{background:transparent;border:0;box-shadow:none;font:800 12px var(--sans);color:var(--ink);-webkit-text-stroke:3px rgba(255,255,255,.85);paint-order:stroke fill;pointer-events:none}
+.mv-jl::before{display:none}
+.jlo .mv-jl{display:none}
+html[data-theme=dark] .mv-jl{-webkit-text-stroke-color:rgba(0,0,0,.8)}
+.mv-jc .mv-chip.on,.mv-jc .mv-chip{font-size:.74rem}
 /* ===== তথ্য-কার্ড ও জোনের অ্যানিমেশন ===== */
 .mv-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--c,#4f8cff),#a75cff,var(--c,#4f8cff));background-size:200% 100%;animation:mvBar 3s linear infinite;border-radius:22px 22px 0 0}
 @keyframes mvBar{to{background-position:200% 0}}
@@ -910,6 +914,7 @@ html[data-theme=dark] .mv-txt.t0{color:#d8c19a}
   </div>
   <div class="mv-chips" id="mvChips"></div>
   <div class="mv-chips mv-zc" id="mvZ"></div>
+  <div class="mv-chips mv-zc mv-jc" id="mvJ" style="display:none"></div>
   <div class="mv-count" id="mvCount"></div>
   <div class="mv-res" id="mvRes"></div>
   <div id="mvmap"></div>
@@ -1989,7 +1994,7 @@ function openSet(i){
   }
 
   /* ===== সীমানার রঙিন জোন ===== */
-  let ZD=null,zon={cty:true,div:true,dist:false,nat:true},zBase=null,zSel=null,zSelP=null,zpane=false;
+  let ZD=null,zon={cty:true,div:true,dist:false,nat:true,jan:false},zBase=null,zSel=null,zSelP=null,zpane=false;
   const DIVC={"ঢাকা":"#e0409f","চট্টগ্রাম":"#2f9e6e","রাজশাহী":"#e08a1e","খুলনা":"#2f6fff","বরিশাল":"#8a3cf0","সিলেট":"#14a8b8","রংপুর":"#d94a3a","ময়মনসিংহ":"#a3b01c"};
   const NATC={c:"#a08a6a",d:"#d9a441",s:"#2f8fe0",m:"#8a6a4a",l:"#2fb7d0",r:"#1fa0e8",i:"#2f9e6e",f:"#1f8a4a"};
   const CTYC=["#7c6cf0","#e0763c","#2fa37a","#d9488a","#3b8fd9","#b0a020","#9a5bd0","#d9603c"];
@@ -2020,15 +2025,46 @@ function openSet(i){
     if(zon.nat&&ZD.nat){ZD.nat.forEach(([n,t])=>{const m=ZD.map[n];if(!m)return;const c=NATC[t],[ty,k]=m[0].split(":");
       if(ty==="line"){const l=L.polyline(ZD.line[k],{pane:"zones",renderer:zr,color:c,weight:4,opacity:.8,lineJoin:"round"});l.bindTooltip(n,{sticky:true,className:"mv-zt"});g.addLayer(l)}
       else{if(t==="m"||t==="d")walls(g,ZD.poly[k],c);g.addLayer(zpoly(ZD.poly[k],c,{weight:1.2,opacity:.8,fillOpacity:t==="s"?.1:t==="c"?.1:t==="m"?.7:.25,dashArray:t==="s"?"4 5":null},n))}})}
+    if(zon.jan)jzones(g);
     if(zon.dist){let i=0;for(const k in ZD.dist){const z=ZD.dist[k];g.addLayer(zpoly(z.r,hue(i++),{weight:1,opacity:.85,fillOpacity:.3},k+" জেলা · "+z.d+" বিভাগ"))}}
     if(zon.div){for(const k in ZD.div){walls(g,ZD.div[k].r,DIVC[k]||"#888");g.addLayer(zpoly(ZD.div[k].r,DIVC[k]||"#888",{weight:zon.dist?3:2,opacity:.95,fillOpacity:zon.dist?0:.24},k+" বিভাগ"))}}
     zBase=g.addTo(map);
   }
+
+  /* জনপদের সীমানা */
+  const JPAL=["#e0409f","#ff8a3d","#3f7fff","#2f9e6e","#8a3cf0","#e8b920","#d94a3a","#14a8b8","#a3b01c","#c0508a","#5a6cf0","#2fb04a","#e06a2f","#9a4cd0"];
+  let JL=null;
+  function jlist(){
+    if(JL)return JL;const seen={};JL=[];
+    P.forEach(p=>{if(seen[p.name]||!ZD||!ZD.map[p.name])return;
+      if(!((p.type==="জনপদ"&&p.era==="প্রাচীন")||p.name==="কলিঙ্গ"||p.name==="গঙ্গারিডাই"))return;
+      seen[p.name]=1;JL.push({p:p,c:JPAL[JL.length%JPAL.length]})});
+    return JL;
+  }
+  function ringsOf(name){
+    const r=[];(ZD.map[name]||[]).forEach(ref=>{const[t,k]=ref.split(":");
+      if(t==="cty")(ZD.cty[k]||[]).forEach(x=>r.push(x));else if(t==="dist")((ZD.dist[k]||{}).r||[]).forEach(x=>r.push(x));
+      else if(t==="div")((ZD.div[k]||{}).r||[]).forEach(x=>r.push(x));else if(t==="poly")(ZD.poly[k]||[]).forEach(x=>r.push(x))});
+    return r;
+  }
+  function jzones(g){
+    jlist().forEach(({p,c})=>{const rg=ringsOf(p.name);if(!rg.length)return;
+      const hand=(ZD.map[p.name]||[]).every(x=>/^(poly|dist):/.test(x));
+      walls(g,rg,c);
+      const pg=zpoly(rg,c,{weight:3,opacity:1,fillOpacity:.3,dashArray:hand?"8 5":null},p.name);
+      pg.bindTooltip(p.name,{permanent:true,direction:"center",className:"mv-jl"});
+      pg.on("click",()=>{select(p,true)});g.addLayer(pg)});
+  }
+  function jchips(){
+    const h=$("mvJ");h.style.display=zon.jan?"flex":"none";if(!zon.jan||!ZD||!P)return;h.innerHTML="";
+    jlist().forEach(({p,c})=>{const b=document.createElement("button");b.type="button";b.className="mv-chip";b.style.setProperty("--c",c);
+      b.innerHTML="<i></i>"+p.name;b.onclick=()=>select(p,true);h.appendChild(b)});
+  }
   function zchips(){
     const h=$("mvZ");h.innerHTML="";
-    [["div","বিভাগ","#e0409f"],["dist","জেলা","#2f9e6e"],["cty","দেশ","#7c6cf0"],["nat","মরু/সাগর/নদী","#2f8fe0"]].forEach(([k,t,c])=>{
+    [["div","বিভাগ","#e0409f"],["dist","জেলা","#2f9e6e"],["cty","দেশ","#7c6cf0"],["jan","জনপদ","#e8a020"],["nat","মরু/সাগর/নদী","#2f8fe0"]].forEach(([k,t,c])=>{
       const b=document.createElement("button");b.type="button";b.className="mv-chip"+(zon[k]?" on":"");b.style.setProperty("--c",c);b.innerHTML="<i></i>জোন: "+t;
-      b.onclick=()=>{zon[k]=!zon[k];zchips();zones()};h.appendChild(b);
+      b.onclick=()=>{zon[k]=!zon[k];zchips();zones();jchips()};h.appendChild(b);
     });
   }
   function zoneSel(p){
@@ -2064,7 +2100,7 @@ function openSet(i){
     if(!map){
       map=L.map("mvmap",{zoomControl:false,attributionControl:true,worldCopyJump:true,minZoom:2}).setView([23.9,90.0],6);
       L.control.zoom({position:"bottomright"}).addTo(map);
-      setTiles();chips();zchips();zones();draw();map.attributionControl.addAttribution('সীমানা © geoBoundaries (CC BY 4.0), Natural Earth (public domain)');map.on("moveend zoomend",sched);
+      setTiles();chips();zchips();zones();draw();map.attributionControl.addAttribution('সীমানা © geoBoundaries (CC BY 4.0), Natural Earth (public domain)');map.on("moveend zoomend",sched);map.on("zoomend",()=>$("mvmap").classList.toggle("jlo",map.getZoom()<5));
       new MutationObserver(setTiles).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
     }
     setTimeout(()=>map.invalidateSize(),60);
