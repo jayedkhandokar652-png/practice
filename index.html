@@ -197,18 +197,8 @@ html[data-theme=dark] .mv-txt.t0{color:#d8c19a}
 .mv-lbl::after{content:"";position:absolute;left:50%;bottom:-8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c);border:1.5px solid #fff}
 @keyframes lblIn{from{opacity:0;transform:translate(-50%,-70%) scale(.6)}to{opacity:1;transform:translate(-50%,-100%)}}
 
-.mv-3b{font-size:20px;flex:none}
-#mv3d{position:absolute;inset:0;z-index:1500;display:none;place-items:center;background:rgba(3,8,11,.72);backdrop-filter:blur(6px)}
-#mv3d.on{display:grid;animation:cardUp .4s both}
-.m3c{position:relative;width:min(96vw,640px);padding:14px;border-radius:22px;background:var(--solid,var(--bg));border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.m3c video{width:100%;border-radius:14px;background:#123;display:block;aspect-ratio:16/9}
-.m3t{display:flex;gap:8px;margin:0 44px 10px 0}
-.m3t button{flex:1;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 .85rem var(--sans);cursor:pointer}
-.m3t button.on{background:linear-gradient(135deg,#4f8cff,#a75cff);color:#fff;border-color:transparent}
-.m3l{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 2px 0;font:600 .76rem var(--sans)}
-.m3l i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.m3n{margin:8px 2px 0;font:500 .7rem/1.5 var(--sans);color:var(--muted)}
 
+.leaflet-zsh-pane{transform:translate(4px,10px);filter:blur(3px)}.leaflet-zw3-pane{transform:translate(2px,6px)}.leaflet-zw2-pane{transform:translate(1px,4px)}.leaflet-zw1-pane{transform:translate(1px,2px)}
 /* ===== তথ্য-কার্ড ও জোনের অ্যানিমেশন ===== */
 .mv-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--c,#4f8cff),#a75cff,var(--c,#4f8cff));background-size:200% 100%;animation:mvBar 3s linear infinite;border-radius:22px 22px 0 0}
 @keyframes mvBar{to{background-position:200% 0}}
@@ -917,7 +907,6 @@ html[data-theme=dark] .mv-txt.t0{color:#d8c19a}
   <div class="mv-top">
     <button class="mv-back" id="mvBack" type="button" aria-label="ফিরে যাও"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="mv-sw"><input id="mvQ" type="search" autocomplete="off" placeholder="স্থানের নাম খোঁজো (পুরোনো বা নতুন)" enterkeyhint="search"><button class="mv-x" id="mvX" type="button" aria-label="মোছো">×</button></div>
-    <button class="mv-back mv-3b" id="mv3Btn" type="button" aria-label="৩ডি দৃশ্য">🎬</button>
   </div>
   <div class="mv-chips" id="mvChips"></div>
   <div class="mv-chips mv-zc" id="mvZ"></div>
@@ -925,14 +914,7 @@ html[data-theme=dark] .mv-txt.t0{color:#d8c19a}
   <div class="mv-res" id="mvRes"></div>
   <div id="mvmap"></div>
   <div class="mv-card" id="mvCard"></div>
-  <div id="mv3d" role="dialog" aria-label="৩ডি দৃশ্য"><div class="m3c">
-    <button class="mv-close" id="m3x" type="button" aria-label="বন্ধ">×</button>
-    <div class="m3t" id="m3t"><button type="button" data-k="div" class="on">বিভাগ</button><button type="button" data-k="jan">প্রাচীন জনপদ</button></div>
-    <video id="m3v" muted loop playsinline autoplay preload="none" poster="media/bengal3d.jpg"></video>
-    <div class="m3l" id="m3l"></div>
-    <p class="m3n">উচ্চতা ও পাহাড় ধারণা দেওয়ার জন্য সাজানো; আসল উচ্চতা নয়। সীমানা আসল ভূগোল-ডেটা (বিভাগ) ও বইভিত্তিক আনুমানিক (জনপদ)।</p>
-  </div></div>
-  
+    
 </div>
 <div class="bgfx" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
 <div class="grain" aria-hidden="true"></div>
@@ -2021,18 +2003,25 @@ function openSet(i){
     if(tip)pg.bindTooltip(tip,{sticky:true,className:"mv-zt"});
     return pg;
   }
-  let zr=null;
+  let zr=null;const zwr={};
+  /* উঁচু ব্লকের মতো দৃশ্য: নিচে ছায়া ও পাশের দেয়াল (সামান্য সরানো গাঢ় কপি) */
+  function dk(h,f){const m=/^#([0-9a-f]{6})$/i.exec(h);if(!m)return"#333";const n=parseInt(m[1],16);return"#"+[16,8,0].map(sh=>("0"+Math.round(((n>>sh)&255)*f).toString(16)).slice(-2)).join("")}
+  function walls(g,rings,col){
+    if(!zwr.zsh)return;const w=dk(col,.5);
+    [["zsh","#000",.3],["zw3",w,1],["zw2",w,1],["zw1",w,1]].forEach(([p,c,o])=>g.addLayer(L.polygon(rings,{pane:p,renderer:zwr[p],stroke:p!=="zsh"&&p!=="zw1"?false:p==="zw1",color:c,weight:1,fillColor:c,fillOpacity:o,interactive:false})));
+  }
   function zones(){
     if(!map||!ZD)return;
-    if(!zpane){map.createPane("zones").style.zIndex=350;zr=L.svg({pane:"zones"});zpane=true}
+    if(!zpane){map.createPane("zones").style.zIndex=350;zr=L.svg({pane:"zones"});
+      [["zsh",330],["zw3",331],["zw2",332],["zw1",333]].forEach(([n,z])=>{map.createPane(n).style.zIndex=z;zwr[n]=L.svg({pane:n})});zpane=true}
     if(zBase)map.removeLayer(zBase);
     const g=L.layerGroup();
     if(zon.cty){let i=0;for(const k in ZD.cty){g.addLayer(zpoly(ZD.cty[k],CTYC[i++%CTYC.length],{weight:1.2,opacity:.7,fillOpacity:.13}));}}
     if(zon.nat&&ZD.nat){ZD.nat.forEach(([n,t])=>{const m=ZD.map[n];if(!m)return;const c=NATC[t],[ty,k]=m[0].split(":");
       if(ty==="line"){const l=L.polyline(ZD.line[k],{pane:"zones",renderer:zr,color:c,weight:4,opacity:.8,lineJoin:"round"});l.bindTooltip(n,{sticky:true,className:"mv-zt"});g.addLayer(l)}
-      else g.addLayer(zpoly(ZD.poly[k],c,{weight:1.2,opacity:.8,fillOpacity:t==="s"?.1:t==="c"?.1:.25,dashArray:t==="s"?"4 5":null},n))})}
+      else{if(t==="m"||t==="d")walls(g,ZD.poly[k],c);g.addLayer(zpoly(ZD.poly[k],c,{weight:1.2,opacity:.8,fillOpacity:t==="s"?.1:t==="c"?.1:t==="m"?.7:.25,dashArray:t==="s"?"4 5":null},n))}})}
     if(zon.dist){let i=0;for(const k in ZD.dist){const z=ZD.dist[k];g.addLayer(zpoly(z.r,hue(i++),{weight:1,opacity:.85,fillOpacity:.3},k+" জেলা · "+z.d+" বিভাগ"))}}
-    if(zon.div){for(const k in ZD.div){g.addLayer(zpoly(ZD.div[k].r,DIVC[k]||"#888",{weight:zon.dist?3:2,opacity:.95,fillOpacity:zon.dist?0:.24},k+" বিভাগ"))}}
+    if(zon.div){for(const k in ZD.div){walls(g,ZD.div[k].r,DIVC[k]||"#888");g.addLayer(zpoly(ZD.div[k].r,DIVC[k]||"#888",{weight:zon.dist?3:2,opacity:.95,fillOpacity:zon.dist?0:.24},k+" বিভাগ"))}}
     zBase=g.addTo(map);
   }
   function zchips(){
@@ -2059,6 +2048,7 @@ function openSet(i){
       try{map.flyToBounds(ll.getBounds(),{padding:[40,170],maxZoom:8,duration:1})}catch(e){}return true}
     if(!ring.length)return;
     const poly=m.every(x=>x.startsWith("poly:"));
+    if(!poly)walls(g,ring,c);
     const pg=zpoly(ring,c,{weight:3,opacity:1,fillOpacity:.36,dashArray:poly?"7 6":null,className:"mv-selz"});
     g.addLayer(pg);zSel=g.addTo(map);
     try{map.flyToBounds(pg.getBounds(),{padding:[40,170],maxZoom:9,duration:1})}catch(e){}
@@ -2081,15 +2071,6 @@ function openSet(i){
   }
   function close(){mv.classList.remove("on");document.documentElement.style.overflow="";RES.classList.remove("on")}
 
-  /* ৩ডি দৃশ্য */
-  const V3={div:{src:"media/bengal3d.mp4",poster:"media/bengal3d.jpg",lg:[["#e0409f","ঢাকা"],["#2f9e6e","চট্টগ্রাম"],["#e08a1e","রাজশাহী"],["#3f7fff","খুলনা"],["#8a3cf0","বরিশাল"],["#14a8b8","সিলেট"],["#d94a3a","রংপুর"],["#a3b01c","ময়মনসিংহ"]]},
-    jan:{src:"media/janapada3d.mp4",poster:"media/janapada3d.jpg",lg:[["#e0409f","পুণ্ড্র"],["#ff8a3d","বরেন্দ্র"],["#3f7fff","বঙ্গ"],["#2f9e6e","সমতট"],["#8a3cf0","হরিকেল"],["#e8c020","গৌড়"],["#d94a3a","রাঢ়"]]}};
-  function show3(k){const v=V3[k],m=$("m3v");m.poster=v.poster;m.src=v.src;m.load();m.play().catch(()=>{});
-    $("m3l").innerHTML=v.lg.map(x=>'<span><i style="background:'+x[0]+'"></i>'+x[1]+'</span>').join("");
-    [].forEach.call($("m3t").children,b=>b.classList.toggle("on",b.dataset.k===k))}
-  $("mv3Btn").onclick=()=>{$("mv3d").classList.add("on");show3("div")};
-  $("m3x").onclick=()=>{$("mv3d").classList.remove("on");$("m3v").pause()};
-  $("m3t").onclick=e=>{const b=e.target.closest("button");if(b)show3(b.dataset.k)};
   $("mapBtn").onclick=open;$("mvBack").onclick=close;
   Q.addEventListener("input",()=>{$("mvX").style.display=Q.value?"block":"none";if(P)search(Q.value)});
   Q.addEventListener("focus",()=>{if(Q.value&&P)search(Q.value)});
