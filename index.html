@@ -197,6 +197,18 @@ html[data-theme=dark] .mv-txt.t0{color:#d8c19a}
 .mv-lbl::after{content:"";position:absolute;left:50%;bottom:-8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c);border:1.5px solid #fff}
 @keyframes lblIn{from{opacity:0;transform:translate(-50%,-70%) scale(.6)}to{opacity:1;transform:translate(-50%,-100%)}}
 
+.mv-3b{font-size:20px;flex:none}
+#mv3d{position:absolute;inset:0;z-index:1500;display:none;place-items:center;background:rgba(3,8,11,.72);backdrop-filter:blur(6px)}
+#mv3d.on{display:grid;animation:cardUp .4s both}
+.m3c{position:relative;width:min(96vw,640px);padding:14px;border-radius:22px;background:var(--solid,var(--bg));border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.m3c video{width:100%;border-radius:14px;background:#123;display:block;aspect-ratio:16/9}
+.m3t{display:flex;gap:8px;margin:0 44px 10px 0}
+.m3t button{flex:1;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 .85rem var(--sans);cursor:pointer}
+.m3t button.on{background:linear-gradient(135deg,#4f8cff,#a75cff);color:#fff;border-color:transparent}
+.m3l{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 2px 0;font:600 .76rem var(--sans)}
+.m3l i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.m3n{margin:8px 2px 0;font:500 .7rem/1.5 var(--sans);color:var(--muted)}
+
 /* ===== তথ্য-কার্ড ও জোনের অ্যানিমেশন ===== */
 .mv-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--c,#4f8cff),#a75cff,var(--c,#4f8cff));background-size:200% 100%;animation:mvBar 3s linear infinite;border-radius:22px 22px 0 0}
 @keyframes mvBar{to{background-position:200% 0}}
@@ -905,6 +917,7 @@ html[data-theme=dark] .mv-txt.t0{color:#d8c19a}
   <div class="mv-top">
     <button class="mv-back" id="mvBack" type="button" aria-label="ফিরে যাও"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="mv-sw"><input id="mvQ" type="search" autocomplete="off" placeholder="স্থানের নাম খোঁজো (পুরোনো বা নতুন)" enterkeyhint="search"><button class="mv-x" id="mvX" type="button" aria-label="মোছো">×</button></div>
+    <button class="mv-back mv-3b" id="mv3Btn" type="button" aria-label="৩ডি দৃশ্য">🎬</button>
   </div>
   <div class="mv-chips" id="mvChips"></div>
   <div class="mv-chips mv-zc" id="mvZ"></div>
@@ -912,6 +925,14 @@ html[data-theme=dark] .mv-txt.t0{color:#d8c19a}
   <div class="mv-res" id="mvRes"></div>
   <div id="mvmap"></div>
   <div class="mv-card" id="mvCard"></div>
+  <div id="mv3d" role="dialog" aria-label="৩ডি দৃশ্য"><div class="m3c">
+    <button class="mv-close" id="m3x" type="button" aria-label="বন্ধ">×</button>
+    <div class="m3t" id="m3t"><button type="button" data-k="div" class="on">বিভাগ</button><button type="button" data-k="jan">প্রাচীন জনপদ</button></div>
+    <video id="m3v" muted loop playsinline autoplay preload="none" poster="media/bengal3d.jpg"></video>
+    <div class="m3l" id="m3l"></div>
+    <p class="m3n">উচ্চতা ও পাহাড় ধারণা দেওয়ার জন্য সাজানো; আসল উচ্চতা নয়। সীমানা আসল ভূগোল-ডেটা (বিভাগ) ও বইভিত্তিক আনুমানিক (জনপদ)।</p>
+  </div></div>
+  
 </div>
 <div class="bgfx" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
 <div class="grain" aria-hidden="true"></div>
@@ -2059,6 +2080,16 @@ function openSet(i){
     setTimeout(()=>map.invalidateSize(),60);
   }
   function close(){mv.classList.remove("on");document.documentElement.style.overflow="";RES.classList.remove("on")}
+
+  /* ৩ডি দৃশ্য */
+  const V3={div:{src:"media/bengal3d.mp4",poster:"media/bengal3d.jpg",lg:[["#e0409f","ঢাকা"],["#2f9e6e","চট্টগ্রাম"],["#e08a1e","রাজশাহী"],["#3f7fff","খুলনা"],["#8a3cf0","বরিশাল"],["#14a8b8","সিলেট"],["#d94a3a","রংপুর"],["#a3b01c","ময়মনসিংহ"]]},
+    jan:{src:"media/janapada3d.mp4",poster:"media/janapada3d.jpg",lg:[["#e0409f","পুণ্ড্র"],["#ff8a3d","বরেন্দ্র"],["#3f7fff","বঙ্গ"],["#2f9e6e","সমতট"],["#8a3cf0","হরিকেল"],["#e8c020","গৌড়"],["#d94a3a","রাঢ়"]]}};
+  function show3(k){const v=V3[k],m=$("m3v");m.poster=v.poster;m.src=v.src;m.load();m.play().catch(()=>{});
+    $("m3l").innerHTML=v.lg.map(x=>'<span><i style="background:'+x[0]+'"></i>'+x[1]+'</span>').join("");
+    [].forEach.call($("m3t").children,b=>b.classList.toggle("on",b.dataset.k===k))}
+  $("mv3Btn").onclick=()=>{$("mv3d").classList.add("on");show3("div")};
+  $("m3x").onclick=()=>{$("mv3d").classList.remove("on");$("m3v").pause()};
+  $("m3t").onclick=e=>{const b=e.target.closest("button");if(b)show3(b.dataset.k)};
   $("mapBtn").onclick=open;$("mvBack").onclick=close;
   Q.addEventListener("input",()=>{$("mvX").style.display=Q.value?"block":"none";if(P)search(Q.value)});
   Q.addEventListener("focus",()=>{if(Q.value&&P)search(Q.value)});
