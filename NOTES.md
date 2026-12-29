@@ -28,6 +28,6 @@ Owner: Junayed (Bangla speaker; reply in concise Bangla). Site: https://jayedkha
 - Method: transcribe each sentence window `[b-0.03, f+0.03]` and compare with the expected text; extra leading/trailing words or ratio < 0.8 flag a bad cut (names/numbers like Hatem, Taimur, "eighteen" are normal ASR noise). For a bad boundary, try neighbouring silences and keep the one where both adjacent sentences match best.
 - Result: Tavi all fine; Zali boundary 148/149 was wrong and is fixed.
 
-## Voices extended to 320 sentences (2026-12-29)
+## Voices extended to 320 sentences (2026-12-29; topics 20–32 re-recorded with styled script, same day, `?v=3`)
 - New audio (topics 20–32, 130 sentences) was appended byte-wise to tavi.mp3/zali.mp3 (old frames untouched; new part re-encoded CBR 48k 24kHz mono, no Xing/ID3). New times = old duration (941.568 / 1025.712 s) + 0.046 + t. `src` has `?v=2` to bust cache. `cuts` now has 321 entries (final end cut added).
 - Cuts: silencedetect + Whisper small.en word alignment (sherpa-onnx; models from GitHub release asr-models). Verified all 260 new windows by ASR (ratio >= 0.85). Short gaps: tavi 27 s3, tavi 30 s10, zali 24 s3, zali 28 s10, zali 30 s10. Small noise blip before tavi 23 s7.
