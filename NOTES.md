@@ -3,7 +3,7 @@
 Owner: Junayed (Bangla speaker; reply in concise Bangla). Site: https://jayedkhandokar652-png.github.io/practice/ (GitHub Pages, branch `main`, root).
 
 ## Files
-- `index.html` — the whole app (HTML/CSS/JS in one file). 19 topics, 190 sentences (`const SETS`), welcome overlay, Firebase (Auth, Firestore, Analytics) in the last `<script type="module">`.
+- `index.html` — the whole app (HTML/CSS/JS in one file). 31 topics, 320 sentences (`const SETS`; topics 20–31 have no recorded voice — Tavi/Zali cover only the first 190 sentences, new topics fall back to the device voice), welcome overlay, Firebase (Auth, Firestore, Analytics) in the last `<script type="module">`.
 - `tavi.mp3`, `zali.mp3` — one long recording per voice (24 kHz mono, CBR 48k, no Xing header). Sentence timings are stored in `index.html` inside `const REC` (`cuts` = mid-gap, `b` = sentence start, `f` = sentence end, in seconds; +0.046 s encoder delay already added).
 - Sentence number N (1..190) is global across topics in order; `recBase()` adds the sentences of earlier topics.
 
