@@ -2743,7 +2743,30 @@ function markWord(i,w){
   const ws=wordify(sp);
   ws.forEach((x,k)=>{x.classList.toggle("on",k===w);x.classList.toggle("said",k<w)});
 
-  const e=ws[w];if(e&&e.scrollIntoView&&!RM){const r=e.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-90)e.scrollIntoView({block:"center",behavior:"smooth"})}
+  const e=ws[w];if(e)followEl(e,"center");
+}
+/* পড়ার সময় আস্তে আস্তে নিচে নামা: ব্যবহারকারী নিজে আঙুল/মাউস দিয়ে সরালে বা অন্য জায়গায় চলে গেলে আর টেনে আনে না */
+var UA=0,GL=0;
+["touchstart","touchmove","wheel","keydown","mousedown","pointerdown"].forEach(ev=>addEventListener(ev,()=>{UA=performance.now();GL++;},{passive:true,capture:true}));
+function glide(to){
+  const from=scrollY,d=to-from;if(Math.abs(d)<4)return;
+  const id=++GL,t0=performance.now(),dur=Math.min(1100,450+Math.abs(d)*1.1);
+  (function step(now){
+    if(id!==GL)return;
+    const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    scrollTo(0,from+d*e);if(k<1)requestAnimationFrame(step);
+  })(t0);
+}
+function followEl(e,mode){
+  if(RM||!e)return;
+  if(performance.now()-UA<2500)return;                 /* ব্যবহারকারী এইমাত্র নিজে সরিয়েছে */
+  const r=e.getBoundingClientRect();
+  if(r.bottom<-140||r.top>innerHeight+140)return;       /* পড়ার অংশ থেকে অনেক দূরে আছে: টানবে না */
+  let want=null;
+  if(mode==="center"){if(r.top<90||r.bottom>innerHeight-90)want=scrollY+r.top-innerHeight/2+r.height/2;}
+  else if(r.top<90)want=scrollY+r.top-90;
+  else if(r.bottom>innerHeight-90)want=scrollY+r.bottom-innerHeight+90;
+  if(want!=null)glide(Math.max(0,want));
 }
 function markSpeaking(i){
   const sp=[...$("assembled").querySelectorAll(".s")];
@@ -2754,7 +2777,7 @@ function markSpeaking(i){
     x.classList.toggle("spoken",sd);
     if(k!==i&&x._w)x._w.forEach(e=>e.classList.remove("on","said"));
   });
-  if(sp[i]&&sp[i].scrollIntoView&&!RM)sp[i].scrollIntoView({block:"nearest",behavior:"smooth"});
+  if(sp[i])followEl(sp[i],"nearest");
 }
 function gemDialog(){
   let d=$("gemDlg");
