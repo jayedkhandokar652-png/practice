@@ -978,7 +978,7 @@ html[data-theme=dark] .mv-jl{-webkit-text-stroke-color:rgba(0,0,0,.8)}
       </div>
     </div>
     <ol class="grid" id="list"></ol>
-    <div class="foot"><button class="linkbtn" id="resetBtn" type="button">অগ্রগতি মুছে ফেলো</button></div>
+    <div class="foot"><button class="linkbtn" id="resetBtn" type="button">অগ্রগতি মুছে ফেলো</button><a class="linkbtn" href="/story/" style="margin-left:14px;text-decoration:none">সব গল্পের তালিকা</a></div>
   </section>
 
   <!-- ===== অনুশীলন ===== -->
@@ -3097,6 +3097,9 @@ function init(){
     }
   });
   buildHome();showView("home");
+  /* সার্চ/লিংক থেকে সরাসরি বিষয় খোলা: /?topic=৫ */
+  try{const q=parseInt(new URLSearchParams(location.search).get("topic"),10);
+    if(q>=1&&q<=SETS.length)setTimeout(()=>{try{openSet(q-1)}catch(e){}},500);}catch(e){}
 }
 init();
 
