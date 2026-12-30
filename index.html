@@ -2782,6 +2782,7 @@ function stopSpeech(){
   const au=SPK.au;
   if(au){try{au.onplaying=au.onerror=au.onended=null;au.pause();au.removeAttribute("src");au.load();}catch(e){}}
   markSpeaking(-1);setSpeakUI(false);
+  setTimeout(()=>{if(!SPK.on)releaseAudio();},400);
 }
 /* রেকর্ড করা কণ্ঠ: একটা অডিও ফাইল, বাক্যের সময় ধরে চলে ও হাইলাইট বদলায় */
 function playRec(e,texts,from,my,cb,fromG){
@@ -2833,8 +2834,17 @@ function playRec(e,texts,from,my,cb,fromG){
   try{au.currentTime=Math.max(0,R.b[a]-0.02);}catch(x){}
   const p=au.play();if(p&&p.catch)p.catch(bad);
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden)stopSpeech();});
-window.addEventListener("pagehide",()=>{try{stopSpeech();}catch(e){}});
+/* ফোনের উপরের "মিডিয়া কার্ড" (নোটিফিকেশন) সরাতে: অডিও এলিমেন্ট পুরো ছেড়ে দেয় */
+function releaseAudio(){
+  try{const au=SPK.ra;if(au){au.onplaying=au.onerror=au.onended=null;au.pause();au.removeAttribute("src");au.removeAttribute("data-r");au.load();}}catch(e){}
+  try{const au=SPK.au;if(au){au.pause();au.removeAttribute("src");au.load();}}catch(e){}
+  try{const ms=navigator.mediaSession;if(ms){ms.playbackState="none";ms.metadata=null;["play","pause","stop","seekbackward","seekforward","seekto","previoustrack","nexttrack"].forEach(a=>{try{ms.setActionHandler(a,null)}catch(e){}});}}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){try{stopSpeech();}catch(e){}releaseAudio();}
+  else{try{warmRec();}catch(e){}}
+});
+window.addEventListener("pagehide",()=>{try{stopSpeech();}catch(e){}releaseAudio();});
 function warmRec(){
   try{const k=recKey(S.voice||""),au=SPK.ra||(SPK.ra=new Audio());
     if(au.getAttribute("data-r")!==k){au.setAttribute("data-r",k);au.preload="auto";au.src=REC[k].src;}}catch(e){}
