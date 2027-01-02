@@ -1329,7 +1329,6 @@ body[data-view="home"] .toast{bottom:calc(var(--dock-h) + 14px + env(safe-area-i
           <i class="sc c"><b>৩</b><span class="l"><s></s><s></s></span></i>
         </div>
       </div>
-      <p class="h3-p">এলোমেলো বাক্য সাজাও, শব্দের মানে শেখো, আর শুনে শুনে মনে রাখো।</p>
       <div class="h3-stats">
         <div class="h3-st"><b id="stTotal">০</b><span>মোট বিষয়</span></div>
         <div class="h3-st g"><b id="stDone">০</b><span>সম্পন্ন</span></div>
@@ -3664,7 +3663,7 @@ function v3Render(quiet,partial,act,doneAll){
 }
 function renderScope(act){
   const sc=$("scope");
-  if(act){sc.classList.add("on");$("scopeTxt").textContent="📌 "+act.name+" · "+bn(sylIdx(act).length)+"টি গল্প দেখাচ্ছে";}
+  if(act){sc.classList.add("on");$("scopeTxt").textContent="📌 "+act.name+" · "+bn(sylIdx(act).length)+"টি গল্প";}
   else sc.classList.remove("on");
 }
 function hiText(){
