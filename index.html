@@ -1024,6 +1024,11 @@ body[data-view="home"] .toast{bottom:calc(var(--dock-h) + 14px + env(safe-area-i
   .ov-top,.ov-body,.ov-bar{padding-left:max(14px,calc((100% - 780px)/2));padding-right:max(14px,calc((100% - 780px)/2))}
 }
 
+.syl-sw{flex:none;width:46px;height:28px;border-radius:99px;border:0;padding:3px;background:var(--line);transition:background .25s;margin-left:6px}
+.syl-sw i{display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .25s var(--ease)}
+.syl-sw.on{background:linear-gradient(135deg,#7c5cff,#14a89c)}
+.syl-sw.on i{transform:translateX(18px)}
+.syl.fold .syl-row,.syl.fold .syl-act{display:none}
 </style>
 <style id="img3d">
 .i3{position:absolute;left:50%;top:50%;width:48px;height:48px;max-width:none;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
@@ -3686,7 +3691,8 @@ function renderSyl(){
   }
   let h='<div class="syl-hd"><span class="syl-ic">🎯</span><div class="t"><b>আমার সিলেবাস</b><small>'+
     (act?"শুধু “"+esc(act.name)+"”-এর গল্প দেখাচ্ছে":"একটা বেছে নিলে শুধু সেই গল্পগুলোই দেখাবে")+'</small></div>'+
-    '<button class="syl-new" type="button" data-a="new">'+PLUS+'নতুন</button></div><div class="syl-row">';
+    '<button class="syl-new" type="button" data-a="new">'+PLUS+'নতুন</button>'+
+    '<button class="syl-sw'+(LOC.fold?"":" on")+'" type="button" role="switch" aria-checked="'+(LOC.fold?"false":"true")+'" aria-label="সিলেবাসের অংশ খোলো/বন্ধ করো" data-a="fold"><i></i></button></div><div class="syl-row">';
   L.forEach(y=>{
     const p=sylProg(y);
     h+='<button type="button" class="syl-chip'+(act&&act.id===y.id?" on":"")+'" data-a="pick" data-id="'+esc(y.id)+'"><b>'+esc(y.name)+'</b>'+
@@ -3695,7 +3701,7 @@ function renderSyl(){
   h+='</div>';
   if(act)h+='<div class="syl-act"><button class="btn primary" type="button" data-a="start"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>অনুশীলন শুরু</button>'+
     '<button class="btn ghost sm" type="button" data-a="edit">বদলাও</button><button class="btn ghost sm" type="button" data-a="all">সব দেখাও</button></div>';
-  box.innerHTML=h;
+  box.innerHTML=h;box.classList.toggle("fold",!!LOC.fold);
   requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll(".bar i").forEach(i=>{i.style.width=i.dataset.w+"%";})));
 }
 function renderQuick(){
@@ -3798,7 +3804,7 @@ function v3init(){
     try{hap("ok")}catch(_){}
     if(k==="home")scrollTo({top:0,behavior:"smooth"});
     else if(k==="list")$("toolbar").scrollIntoView({behavior:"smooth",block:"start"});
-    else if(k==="syl"){if(SYL.list.length)$("sylBox").scrollIntoView({behavior:"smooth",block:"start"});else openBuilder("");}
+    else if(k==="syl"){if(SYL.list.length){if(LOC.fold){LOC.fold=0;saveLoc();renderSyl();}$("sylBox").scrollIntoView({behavior:"smooth",block:"start"});}else openBuilder("");}
     else if(k==="map")$("mapBtn").click();
   });
   /* সিলেবাস কার্ড */
@@ -3809,6 +3815,7 @@ function v3init(){
     else if(a==="all"){SYL.active="";saveSyl();buildHome();}
     else if(a==="edit"){const y=sylCur();if(y)openBuilder(y.id);}
     else if(a==="start")openSet(ctaIdx);
+    else if(a==="fold"){LOC.fold=LOC.fold?0:1;saveLoc();renderSyl();}
   });
   $("scopeX").onclick=()=>{SYL.active="";saveSyl();buildHome();};
   /* আজকের শব্দ ও লক্ষ্য */
