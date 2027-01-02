@@ -32,3 +32,16 @@ Owner: Junayed (Bangla speaker; reply in concise Bangla). Site: https://jayedkha
 - New audio (topics 20–32, 130 sentences) was appended byte-wise to tavi.mp3/zali.mp3 (old frames untouched; new part re-encoded CBR 48k 24kHz mono, no Xing/ID3). New times = old duration (941.568 / 1025.712 s) + 0.046 + t. `src` has `?v=2` to bust cache. `cuts` now has 321 entries (final end cut added).
 - Cuts: silencedetect + Whisper small.en word alignment (sherpa-onnx; models from GitHub release asr-models). Verified all 260 new windows by ASR (ratio >= 0.85). Short gaps: tavi 27 s3, tavi 30 s10, zali 24 s3, zali 28 s10, zali 30 s10. Small noise blip before tavi 23 s7.
 - Word highlight: REC.x.w[g] = per-word start times (s, relative to b) for all 320 sentences, from Whisper small.en alignment + fine silence warp (verified unbiased: best hit-rate at 0 shift); falls back to character-weight estimate when missing (sentences 1–190). Styled audio has gasps/laughs inside b..f so proportional timing lagged.
+
+## v3 redesign "Aurora Glass" + "আমার সিলেবাস" (2027-01-01)
+- Rollback point = commit `ef17a67` (last version before the redesign): `git checkout ef17a67 -- index.html`.
+- Look: extra CSS block `<style id="v3">` appended after the main `<style>` (old class names/IDs kept; the block overrides them). Home = sticky glass top bar, dark teal hero card (greeting + progress ring + animated "rearranging chips" + 3 stats + big start button), syllabus card, word-of-the-day + daily-goal cards, 10 badges, map card, topic cards with glossy emoji tiles, floating bottom dock (home only). Practice/result pages got the same glass/gradient polish. Dark mode tuned too.
+- "আমার সিলেবাস": a student picks any topics (full-screen builder `#sylv`, preset "নবম শ্রেণি · প্রথম সাময়িক" = `PDF9`, up to 8 syllabi). The active syllabus filters the home list/stats/pills, the big start button, and the prev/next buttons inside practice. Topic identity = **title** (so reordering `SETS` is safe; a title that no longer exists is silently dropped).
+- New data is **device-only** (NOT synced to Firestore, on purpose — no sync-schema change): `rp.syl` = `{list:[{id,name,titles[],at}],active}`, `rp.loc` = `{days:{yyyy-mm-dd:count},seen:{badgeId:1},goal:1..3,init:1}` (daily streak/goal + earned badges). First run seeds badges silently (no toast flood for old users).
+- Emoji per topic: `EMO` map in the v3 script block (fallback 📖 for a new topic — add an entry when adding topics). Word of the day is picked from each topic's `vocab`.
+- Back button: `window.__ov` (open/done/pop) closes the map and the builder before leaving the page. Any new full-screen overlay should call `__ov.open(closeFn)` / `__ov.done()`.
+- `window.__hi()` re-writes the home greeting (called when the welcome screen closes and after a rename).
+- Welcome animation: letters fly in scattered and assemble (`wpAsm`), burst fires when they land, per-letter light sweep (`wpLs`), floating chips `.fc`, tagline `.tg`. Reduced-motion is respected.
+- Fixed old bug: the practice page could scroll sideways ~20 px (the "সম্পন্ন" stamp scaled outside the sheet) → `.sheet{overflow-x:clip}`.
+- `/story/*` SEO pages are unchanged (not restyled yet).
+- Blender was requested for 3D visuals but could not be installed in that chat (network was blocked); the 3D look is pure CSS/SVG/emoji.
