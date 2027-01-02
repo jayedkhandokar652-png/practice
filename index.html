@@ -1025,6 +1025,18 @@ body[data-view="home"] .toast{bottom:calc(var(--dock-h) + 14px + env(safe-area-i
 }
 
 </style>
+<style id="img3d">
+.i3{position:absolute;left:50%;top:50%;width:48px;height:48px;max-width:none;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+.i3.on{opacity:1}
+.i3.on+.e3{visibility:hidden}
+.si-em .i3{width:40px;height:40px}
+.bd .bi .i3{width:62px;height:62px;z-index:1}
+.bd .bi:has(.i3.on){background:none;box-shadow:0 12px 18px -12px rgba(160,100,0,.8)}
+.bd .bi:has(.i3.on)::before{display:none}
+.h3-3d{display:none}
+@media (min-width:760px){.h3-3d{display:block;position:absolute;width:128px;height:128px;right:150px;top:22px;pointer-events:none;animation:emoFloat 5s ease-in-out infinite}}
+@media (prefers-reduced-motion:reduce){.h3-3d{animation:none!important}}
+</style>
 </head>
 <body data-view="home">
 <script>window.APP_CFG={gate:true};/* true: সাজানো শুরু করতে লগইন লাগবে; false: লগইন ছাড়াই চলবে */</script>
@@ -1295,6 +1307,7 @@ body[data-view="home"] .toast{bottom:calc(var(--dock-h) + 14px + env(safe-area-i
     </header>
 
     <div class="hero3" id="hero3">
+      <img class="h3-3d" src="assets/hero.webp" alt="" width="120" height="120" loading="lazy" decoding="async" onerror="this.remove()">
       <i class="h3-px"></i><i class="h3-px"></i><i class="h3-px"></i><i class="h3-px"></i>
       <div class="h3-top">
         <span class="h3-eb"><i></i>বাক্য সাজাও অনুশীলন</span>
@@ -2579,7 +2592,7 @@ function buildHome(quiet,partial){
     b.innerHTML='<span class="badge"></span><span class="c-body"><b></b><span class="c-meta"><span class="cst"></span><span class="cst fl" hidden></span><span class="mt"></span><span class="stars"></span></span></span>'+
       '<span class="mring"><svg viewBox="0 0 46 46"><circle class="tr" cx="23" cy="23" r="18"/><circle class="fg" cx="23" cy="23" r="18"/></svg><span></span></span>';
     const badge=b.querySelector(".badge");
-    badge.innerHTML='<i class="em">'+emo(t)+'</i>'+(d?'<i class="tk">'+TICK+'</i>':'');
+    badge.innerHTML='<i class="em">'+emoH(t)+'</i>'+(d?'<i class="tk">'+TICK+'</i>':'');
     if(f){const fd=document.createElement("i");fd.className="fdot";fd.innerHTML=FLAG;badge.appendChild(fd);}
     b.querySelector("b").textContent=t;
     const st=b.querySelector(".cst");
@@ -2913,7 +2926,7 @@ function start(i){
   order=idx;
   const c=pal(i),st=$("practice").style;
   st.setProperty("--c1",c[0]);st.setProperty("--c2",c[1]);st.setProperty("--rgb",c[2]);
-  $("crumb").textContent=crumbText(i);$("pEmo").innerHTML="<i>"+emo(cur.title)+"</i>";
+  $("crumb").textContent=crumbText(i);$("pEmo").innerHTML="<i>"+emoH(cur.title)+"</i>";
   {const nb=$("nextBtn");if(nb&&nb.firstChild&&nb.firstChild.nodeType===3)nb.firstChild.nodeValue=sylNext(1)!==undefined?"সিলেবাসের পরেরটি":"পরের বিষয়";}
   $("ptitle").textContent=cur.title;
   $("segs").innerHTML=cur.sentences.map(()=>"<i></i>").join("");
@@ -3535,6 +3548,12 @@ const EMO={
   "King Midas: The Golden Wish":"🌠","King Midas: The Golden Touch":"👑","Queen Victoria and the Box":"📦","The Cook and His Master":"🍳","King Lear and His Daughters":"🏰"
 };
 const emo=t=>EMO[t]||"📖";
+/* ৩ডি ছবি (assets/) — ছবি লোড না হওয়া পর্যন্ত, বা লোড না হলে, ইমোজিই দেখা যায় */
+const ICN={"William Somerset Maugham":"maugham","Shakespeare: Education and Career":"education","Shakespeare: The Greatest Dramatist":"dramatist","Shakespeare: Family and Death":"death","Rabindranath Tagore":"tagore","Alfred Nobel":"nobel","Einstein and the Queen":"einstein","Taimur the Conqueror":"taimur","Hatem Tai of Yemen":"hatem","Hatem Tai and King Nawfel":"nawfel","Napoleon Bonaparte":"napoleon","Napoleon and the English Boy":"boy","Robert Bruce and the Spider":"bruce","Solomon's Wisdom":"solomon","Solomon and the Queen of Sheba":"sheba","Mother Teresa":"teresa","Buddha and the Mustard Seeds":"buddha","The Astrologer and the Princess":"princess","The Astrologer and the King":"king","Kazi Nazrul Islam: The Rebel Poet":"rebel","Kazi Nazrul Islam: Early Life":"early","Sheikh Saadi and the Robbers":"robbers","Sheikh Saadi and the Rich Man":"richman","The Sultan's Tax Collector":"tax","Androcles and the Lion":"androcles","Alexander and Porus":"porus","Abraham Lincoln":"lincoln","King Midas: The Golden Wish":"wish","King Midas: The Golden Touch":"touch","Queen Victoria and the Box":"victoria","The Cook and His Master":"cook","King Lear and His Daughters":"lear"};
+const OK3=new Set();
+window.__ok3=el=>{OK3.add(el.getAttribute("src"));el.classList.add("on")};
+const img3=(src,e)=>'<img class="i3'+(OK3.has(src)?' on':'')+'" src="'+src+'" alt=""'+(OK3.has(src)?'':' loading="lazy"')+' decoding="async" onload="__ok3(this)" onerror="this.remove()"><span class="e3">'+e+'</span>';
+const emoH=t=>ICN[t]?img3("assets/icons/"+ICN[t]+".webp",emo(t)):emo(t);
 /* নবম শ্রেণি · প্রথম সাময়িক পরীক্ষার ১৭টি গল্প (তোমার PDF অনুযায়ী) */
 const PDF9=["Hatem Tai of Yemen","Hatem Tai and King Nawfel","Robert Bruce and the Spider","Buddha and the Mustard Seeds","The Astrologer and the King",
   "Kazi Nazrul Islam: The Rebel Poet","Kazi Nazrul Islam: Early Life","Sheikh Saadi and the Robbers","Sheikh Saadi and the Rich Man","The Sultan's Tax Collector",
@@ -3698,7 +3717,7 @@ function renderQuick(){
 }
 function renderAch(){
   const c=badgeCtx();let n=0;
-  const h=BADGES.map(b=>{const ok=b.ok(c);if(ok)n++;return'<button type="button" class="bd'+(ok?"":" lock")+(ok&&FRESH.includes(b.id)?" nw":"")+'" data-b="'+b.id+'"><span class="bi">'+b.e+'</span><small>'+esc(b.t)+'</small></button>'}).join("");
+  const h=BADGES.map(b=>{const ok=b.ok(c);if(ok)n++;return'<button type="button" class="bd'+(ok?"":" lock")+(ok&&FRESH.includes(b.id)?" nw":"")+'" data-b="'+b.id+'"><span class="bi">'+img3("assets/badges/"+b.id+".webp",b.e)+'</span><small>'+esc(b.t)+'</small></button>'}).join("");
   $("ach").innerHTML='<div class="ach-hd"><b>🏅 আমার অর্জন</b><span>'+bn(n)+'/'+bn(BADGES.length)+' অর্জিত</span></div><div class="ach-row">'+h+'</div>';
   FRESH.length=0;
 }
@@ -3730,7 +3749,7 @@ function buildSylList(){
     const li=document.createElement("li"),b=document.createElement("button");
     b.type="button";b.className="si";b.dataset.t=s.title;b.setAttribute("aria-pressed","false");
     b.style.cssText="--c1:"+c[0]+";--c2:"+c[1]+";--rgb:"+c[2];
-    b.innerHTML='<span class="si-em"><i>'+emo(s.title)+'</i></span><span class="si-b"><b></b><small></small></span><span class="si-ck">'+TICKSVG+'</span>';
+    b.innerHTML='<span class="si-em"><i>'+emoH(s.title)+'</i></span><span class="si-b"><b></b><small></small></span><span class="si-ck">'+TICKSVG+'</span>';
     b.querySelector("b").textContent=s.title;
     b.querySelector("small").innerHTML='<span>#'+bn(idx+1)+' · '+bn(s.sentences.length)+'টি বাক্য</span>'+(d?'<em class="ok">সম্পন্ন</em>':'<em>বাকি</em>')+(f?'<em class="wr">সন্দেহ</em>':'');
     li.appendChild(b);ul.appendChild(li);

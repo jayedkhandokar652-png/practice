@@ -45,3 +45,7 @@ Owner: Junayed (Bangla speaker; reply in concise Bangla). Site: https://jayedkha
 - Fixed old bug: the practice page could scroll sideways ~20 px (the "সম্পন্ন" stamp scaled outside the sheet) → `.sheet{overflow-x:clip}`.
 - `/story/*` SEO pages are unchanged (not restyled yet).
 - Blender was requested for 3D visuals but could not be installed in that chat (network was blocked); the 3D look is pure CSS/SVG/emoji.
+
+## ৩ডি ছবি (2027-01-02)
+- `assets/icons/*.webp` (৩২টি, 120px), `assets/badges/<badgeId>.webp` (১০টি, 144px), `assets/hero.webp` (320px, শুধু ≥760px-এ)। Blender (`pip install bpy`) দিয়ে রেন্ডার।
+- `index.html`: `ICN` (title → ফাইলের নাম), `img3()`/`emoH()`, `<style id="img3d">`। ছবি না পেলে ইমোজি দেখায়। নতুন topic যোগ হলে `ICN`-এ না দিলে শুধু ইমোজি থাকবে।
